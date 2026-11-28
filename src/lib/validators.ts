@@ -29,6 +29,31 @@ const optionalUrl = z
     }
   }, "Enter a valid URL starting with http:// or https://.");
 
+function httpUrl(emptyMessage: string) {
+  return z
+    .string()
+    .trim()
+    .min(1, emptyMessage)
+    .max(300)
+    .refine((value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }, "Enter a valid URL starting with http:// or https://.");
+}
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters.").max(80, "Name must be 80 characters or fewer."),
+  email: z.string().trim().email("Enter a valid email address.").max(160),
+  website: optionalUrl,
+  githubUrl: httpUrl("Add a GitHub URL."),
+  linkedinUrl: httpUrl("Add a LinkedIn URL."),
+  about: z.string().trim().max(1000, "About must be 1000 characters or fewer."),
+});
+
 export const signupSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(80, "Name must be 80 characters or fewer."),
   email: z.string().trim().email("Enter a valid email address.").max(160),

@@ -37,6 +37,10 @@ export type UserRecord = {
   id: string;
   email: string;
   name: string;
+  website: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  about: string;
   role: "user" | "admin";
   createdAt: Date;
   updatedAt: Date;
@@ -161,6 +165,10 @@ function mapUser(id: string, data: Record<string, unknown>): UserRecord {
     id,
     email: text(data.email).toLowerCase(),
     name: text(data.name),
+    website: text(data.website),
+    githubUrl: text(data.githubUrl),
+    linkedinUrl: text(data.linkedinUrl),
+    about: text(data.about),
     role: data.role === "admin" ? "admin" : "user",
     createdAt: asDate(data.createdAt),
     updatedAt: asDate(data.updatedAt),
@@ -277,6 +285,24 @@ export async function upsertUserProfile(
     { merge: true },
   );
   const saved = await getUser(db, input.id);
+  if (!saved) throw new Error("Could not save the user profile.");
+  return saved;
+}
+
+export async function updateUserDetails(
+  db: Firestore,
+  id: string,
+  input: { name: string; website: string; githubUrl: string; linkedinUrl: string; about: string },
+) {
+  await updateDoc(doc(db, "users", id), {
+    name: input.name,
+    website: input.website,
+    githubUrl: input.githubUrl,
+    linkedinUrl: input.linkedinUrl,
+    about: input.about,
+    updatedAt: stamp(),
+  });
+  const saved = await getUser(db, id);
   if (!saved) throw new Error("Could not save the user profile.");
   return saved;
 }

@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ListingLogo } from "@/components/ListingLogo";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
+import { ProfileDetailsForm } from "@/components/ProfileDetailsForm";
 import { StatusBadge } from "@/components/StatusBadge";
 import { requireUser } from "@/lib/auth";
 import { getUserListings } from "@/lib/queries";
+import { withUserFirestore } from "@/lib/request-db";
+import { getUser } from "@/lib/store";
 import { buttonSecondaryClass } from "@/lib/styles";
 import { domainFromUrl } from "@/lib/utils";
 
@@ -18,11 +21,14 @@ export const metadata: Metadata = {
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ updated?: string }>;
+  searchParams: Promise<{ updated?: string; saved?: string }>;
 }) {
   const params = await searchParams;
   const session = await requireUser();
-  const websites = await getUserListings(session.id);
+  const [websites, profile] = await Promise.all([
+    getUserListings(session.id),
+    withUserFirestore((db) => getUser(db, session.id)),
+  ]);
   const count = websites.length;
 
   return (
@@ -35,7 +41,17 @@ export default async function ProfilePage({
         </div>
       </div>
 
+      {params.saved === "1" ? <p className="mt-8 text-sm font-medium text-pine">Your profile was saved.</p> : null}
       {params.updated === "1" ? <p className="mt-8 text-sm font-medium text-pine">Your changes were saved and sent for review.</p> : null}
+
+      <ProfileDetailsForm
+        name={profile?.name || session.name}
+        email={profile?.email || session.email}
+        website={profile?.website || ""}
+        githubUrl={profile?.githubUrl || ""}
+        linkedinUrl={profile?.linkedinUrl || ""}
+        about={profile?.about || ""}
+      />
 
       <p className="mt-10 text-2xl font-bold">
         {count} {count === 1 ? "website" : "websites"}

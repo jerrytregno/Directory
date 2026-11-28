@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { devCategories } from "@/data/devhunt-home";
 import type { RankedLaunch } from "@/lib/launch-board";
 
 function Logo({ src }: { src?: string }) {
@@ -174,20 +173,6 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
           ))}
         </div>
       )}
-
-      <div className="mt-12">
-        <h3 className="text-xl font-extrabold tracking-tight text-ink">Browse by category</h3>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {devCategories.map((category) => (
-            <li key={category.name}>
-              <Link href={`/search?q=${encodeURIComponent(category.name)}`} className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink transition hover:border-pine/40 hover:text-pine">
-                {category.name}
-                <span className="text-xs text-muted">{category.count.toLocaleString()}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }

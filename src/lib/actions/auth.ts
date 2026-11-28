@@ -2,13 +2,14 @@
 
 import { timingSafeEqual } from "crypto";
 import { redirect } from "next/navigation";
-import { clearSession, getSession, setAuthCookies } from "@/lib/auth";
+import { clearSession, getSession, refreshSessionName, setAuthCookies } from "@/lib/auth";
 import { FirebaseAuthError, confirmPasswordReset, lookupIdToken, sendPasswordReset, signIn, signUp } from "@/lib/firebase-auth";
 import { runWithToken } from "@/lib/firebase-db";
-import { getUser, upsertUserProfile } from "@/lib/store";
+import { withUserFirestore } from "@/lib/request-db";
+import { getUser, updateUserDetails, upsertUserProfile } from "@/lib/store";
 import type { ActionState } from "@/lib/types";
 import { fieldErrorsFromZod, formString, safeNextPath } from "@/lib/utils";
-import { forgotSchema, loginSchema, resetSchema, signupSchema } from "@/lib/validators";
+import { forgotSchema, loginSchema, profileSchema, resetSchema, signupSchema } from "@/lib/validators";
 
 function authFailure(error: unknown, fallback: string): ActionState {
   if (error instanceof FirebaseAuthError && error.code === "OPERATION_NOT_ALLOWED") {
@@ -18,6 +19,35 @@ function authFailure(error: unknown, fallback: string): ActionState {
     return { fieldErrors: { password: "Use at least 8 characters." } };
   }
   return { error: fallback };
+}
+
+export async function updateProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  const parsed = profileSchema.safeParse({
+    name: formString(formData, "name"),
+    email: formString(formData, "email"),
+    website: formString(formData, "website"),
+    githubUrl: formString(formData, "githubUrl"),
+    linkedinUrl: formString(formData, "linkedinUrl"),
+    about: formString(formData, "about"),
+  });
+  if (!parsed.success) return { fieldErrors: fieldErrorsFromZod(parsed.error) };
+  if (parsed.data.email.toLowerCase() !== session.email.toLowerCase()) {
+    return { fieldErrors: { email: "The login email stays with this account." } };
+  }
+
+  await withUserFirestore((db) =>
+    updateUserDetails(db, session.id, {
+      name: parsed.data.name,
+      website: parsed.data.website,
+      githubUrl: parsed.data.githubUrl,
+      linkedinUrl: parsed.data.linkedinUrl,
+      about: parsed.data.about,
+    }),
+  );
+  await refreshSessionName(parsed.data.name);
+  redirect("/profile?saved=1");
 }
 
 export async function signup(_prev: ActionState, formData: FormData): Promise<ActionState> {

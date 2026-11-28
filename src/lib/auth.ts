@@ -30,6 +30,13 @@ export async function setAuthCookies(user: SessionUser, idToken: string, refresh
   jar.set(REFRESH_COOKIE, refreshToken, cookieOptions(WEEK));
 }
 
+export async function refreshSessionName(name: string) {
+  const session = await getSession();
+  if (!session) return;
+  const jar = await cookies();
+  jar.set(COOKIE_NAME, await signSession({ ...session, name }), cookieOptions(WEEK));
+}
+
 export async function clearSession() {
   const jar = await cookies();
   jar.delete(COOKIE_NAME);
