@@ -100,7 +100,6 @@ const filters = [
 ];
 
 const sorts = [
-  { id: "featured", label: "Featured" },
   { id: "newest", label: "Newest" },
   { id: "trending", label: "Trending" },
 ] as const;
@@ -113,7 +112,6 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
   const matched = launches.filter((tool) => selected.tags.length === 0 || tool.tags.some((tag) => selected.tags.includes(tag)));
   const visible = [...matched].sort((a, b) => {
     if (sort === "trending") return b.views - a.views;
-    if (sort === "featured") return a.rank - b.rank;
     const aNew = a.slug ? 1 : 0;
     const bNew = b.slug ? 1 : 0;
     return bNew - aNew || a.rank - b.rank;
