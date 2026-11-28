@@ -118,13 +118,14 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-line bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-pine/20 hover:shadow-[0_16px_36px_rgba(99,91,255,0.1)]">
-            <span className="mb-3 block h-1 w-8 rounded-full bg-pine" />
-            <dt className="text-sm font-medium text-muted">{stat.label}</dt>
-            <dd className="mt-2 text-3xl font-extrabold tracking-tight text-ink">{stat.value}</dd>
-            <p className="mt-1 text-xs font-medium text-pine">{stat.note}</p>
+      <dl className="grid overflow-hidden rounded-3xl border border-line bg-white shadow-[0_16px_40px_rgba(99,91,255,0.08)] sm:grid-cols-3">
+        {stats.map((stat, index) => (
+          <div key={stat.label} className={`flex items-end justify-between gap-4 px-6 py-6 ${index > 0 ? "border-t border-line sm:border-l sm:border-t-0" : ""}`}>
+            <div>
+              <dd className="text-4xl font-extrabold tracking-tight text-ink">{stat.value}</dd>
+              <dt className="mt-1 text-sm font-medium text-muted">{stat.label}</dt>
+            </div>
+            <p className="mb-1 shrink-0 rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-pine">{stat.note}</p>
           </div>
         ))}
       </dl>

@@ -8,20 +8,20 @@ import type { FirebaseWebConfig } from "@/lib/firebase-config";
 
 const dismissedKey = "blazly-signin-prompt";
 
-export function SignInPrompt({ config }: { config: FirebaseWebConfig }) {
+export function SignInPrompt({ config, signedIn }: { config: FirebaseWebConfig; signedIn: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (pathname.startsWith("/login") || pathname.startsWith("/signup")) {
+    if (signedIn || pathname.startsWith("/login") || pathname.startsWith("/signup")) {
       setOpen(false);
       return;
     }
     if (sessionStorage.getItem(dismissedKey) === "dismissed") return;
     setOpen(true);
-  }, [pathname]);
+  }, [pathname, signedIn]);
 
   async function signUpWithGoogle() {
     setError("");

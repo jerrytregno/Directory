@@ -49,8 +49,8 @@ export default async function EditOwnListingPage({ params }: { params: Promise<{
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <Link href="/profile" className="text-sm font-semibold text-pine hover:underline">
-        Back to profile
+      <Link href="/submitted-tools" className="text-sm font-semibold text-pine hover:underline">
+        Back to submitted tools
       </Link>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Edit {listing.name}</h1>
       <p className="mt-3 text-base leading-7 text-muted">Update this product. Saving sends it back for review before it appears in the directory again.</p>

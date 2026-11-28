@@ -79,6 +79,20 @@ function ProfileMenu({ user }: { user: NonNullable<HeaderUser> }) {
             </svg>
             Profile
           </Link>
+          <Link
+            href="/submitted-tools"
+            role="menuitem"
+            className="flex items-center gap-3 border-t border-line px-4 py-3 text-sm font-medium text-ink hover:bg-sand"
+            onClick={() => setOpen(false)}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <rect x="4" y="4" width="6.5" height="6.5" rx="1.4" />
+              <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" />
+              <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" />
+              <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" />
+            </svg>
+            Submitted tools
+          </Link>
           <button
             type="button"
             role="menuitem"

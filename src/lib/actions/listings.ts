@@ -160,7 +160,7 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
 
   if (!result.ok) return result.state;
   refresh();
-  redirect("/profile?updated=1");
+  redirect("/submitted-tools?updated=1");
 }
 
 export async function deleteOwnListing(formData: FormData) {

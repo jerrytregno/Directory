@@ -5,7 +5,7 @@ import { COOKIE_NAME, ID_COOKIE, REFRESH_COOKIE, verifySessionToken } from "@/li
 const WEEK = 60 * 60 * 24 * 7;
 
 function isProtected(pathname: string) {
-  return pathname === "/submit" || pathname.startsWith("/submit/") || pathname === "/write-for-us/submit" || pathname.startsWith("/my-posts") || pathname === "/profile" || pathname.startsWith("/profile/");
+  return pathname === "/submit" || pathname.startsWith("/submit/") || pathname === "/write-for-us/submit" || pathname.startsWith("/my-posts") || pathname === "/profile" || pathname.startsWith("/profile/") || pathname === "/submitted-tools";
 }
 
 function cookieOptions(maxAge: number) {
