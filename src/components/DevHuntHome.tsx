@@ -129,7 +129,7 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
         ))}
       </dl>
 
-      <div className="mt-8 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-8 flex max-w-full flex-wrap gap-2">
         {filters.map((item) => {
           const on = filter === item.id;
           return (
@@ -137,7 +137,7 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
               key={item.id}
               type="button"
               onClick={() => setFilter(item.id)}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${on ? "border-pine bg-pine text-white" : "border-line bg-white text-ink hover:border-pine/40 hover:text-pine"}`}
+              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${on ? "border-pine bg-pine text-white" : "border-line bg-white text-ink hover:border-pine/40 hover:text-pine"}`}
             >
               {item.label}
             </button>

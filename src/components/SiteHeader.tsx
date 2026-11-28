@@ -53,10 +53,10 @@ function ProfileMenu({ user }: { user: NonNullable<HeaderUser> }) {
         aria-haspopup="menu"
         aria-label={`${user.email} profile`}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 max-w-[16rem] items-center justify-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 shadow-sm sm:max-w-none"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-1 shadow-sm lg:pr-3"
       >
         <ProfileAvatar name={user.name} />
-        <span className="min-w-0 truncate text-left text-xs font-medium text-ink">{user.email}</span>
+        <span className="hidden min-w-0 max-w-[14rem] truncate text-left text-xs font-medium text-ink lg:inline">{user.email}</span>
       </button>
       {open ? (
         <div role="menu" className="absolute right-0 top-12 z-50 w-max min-w-72 max-w-[22rem] overflow-hidden rounded-xl border border-line bg-white shadow-[0_18px_40px_rgba(17,17,17,0.14)]">
