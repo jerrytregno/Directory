@@ -24,7 +24,7 @@ export function ProfileDetailsForm({
   const error = (field: string) => state.fieldErrors?.[field];
 
   return (
-    <form action={action} className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-8">
+    <form action={action} className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.05)] sm:p-8">
       {state.error ? <p className="text-sm font-medium text-rose">{state.error}</p> : null}
       <label className="block text-sm font-semibold text-ink" htmlFor="name">
         Name

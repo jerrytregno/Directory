@@ -37,7 +37,7 @@ export function DirectoryView({
         </label>
         <input
           id="category-search"
-          className="h-11 w-full bg-transparent px-3 text-sm text-ink outline-none placeholder:text-stone-400"
+          className="h-11 w-full bg-transparent px-3 text-sm text-ink outline-none placeholder:text-slate-400"
           name="q"
           defaultValue={q}
           placeholder="Search listings"

@@ -12,11 +12,11 @@ const author = {
 
 function AuthorCard() {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-[#ece7e1] bg-[#fffdfb] px-4 py-3.5">
+    <div className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
       <img src={author.photo} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
       <div className="min-w-0">
-        <p className="truncate text-[15px] font-semibold text-[#161616]">{author.name}</p>
-        <p className="mt-0.5 text-sm text-[#6d675f]">{author.role}</p>
+        <p className="truncate text-[15px] font-semibold text-ink">{author.name}</p>
+        <p className="mt-0.5 text-sm text-muted">{author.role}</p>
         <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-[#0a66c2] hover:underline">
           <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
             <path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.48h4.52V24H.24V8.48zM8.34 8.48h4.33v2.12h.06c.6-1.14 2.08-2.34 4.28-2.34 4.58 0 5.42 3.01 5.42 6.93V24h-4.52v-6.86c0-1.64-.03-3.74-2.28-3.74-2.28 0-2.63 1.78-2.63 3.62V24H8.34V8.48z" />
@@ -72,15 +72,15 @@ export function PublishedArticle({ article }: { article: StoredArticle }) {
         </svg>
         Back
       </Link>
-      <h1 className="mt-6 max-w-4xl text-4xl font-bold leading-[1.15] tracking-[-0.035em] text-[#111] sm:text-5xl">{article.metaTitle}</h1>
-      <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#6d675f]">
+      <h1 className="mt-6 max-w-4xl text-4xl font-bold leading-[1.15] tracking-[-0.035em] text-ink sm:text-5xl">{article.metaTitle}</h1>
+      <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         <span>
           Author:{" "}
-          <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="font-medium text-[#111] underline decoration-[#cfc8bf] underline-offset-2 hover:text-pine">
+          <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline decoration-line underline-offset-2 hover:text-pine">
             {author.name}
           </a>
         </span>
-        <span aria-hidden="true" className="text-[#d0cbc4]">|</span>
+        <span aria-hidden="true" className="text-line">|</span>
         <span className="inline-flex items-center gap-1.5">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <circle cx="12" cy="12" r="8" />
@@ -88,26 +88,26 @@ export function PublishedArticle({ article }: { article: StoredArticle }) {
           </svg>
           {minutes} min read
         </span>
-        <span aria-hidden="true" className="text-[#d0cbc4]">|</span>
+        <span aria-hidden="true" className="text-line">|</span>
         <span>{longDate(article.createdAt)}</span>
       </p>
       <div className="mt-6 max-w-md lg:hidden">
         <AuthorCard />
       </div>
       <div className="mt-10 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="article-body min-w-0 max-w-3xl text-[1.05rem] leading-8 text-[#3f3a36]" dangerouslySetInnerHTML={{ __html: body.html }} />
+        <div className="article-body min-w-0 max-w-3xl text-[1.05rem] leading-8 text-[#334155]" dangerouslySetInnerHTML={{ __html: body.html }} />
         <aside className="hidden space-y-8 lg:sticky lg:top-24 lg:block">
           <AuthorCard />
           {body.items.length > 0 ? (
             <nav aria-label="Table of contents">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a847c]">Table of contents</p>
-              <ol className="mt-3 list-none space-y-2.5 border-l border-[#e7e2db] p-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Table of contents</p>
+              <ol className="mt-3 list-none space-y-2.5 border-l border-line p-0">
                 {body.items.map((item) => (
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
                       title={item.heading}
-                      className="block truncate border-l-2 border-transparent py-0.5 pl-3 text-sm leading-6 text-[#4d4843] hover:border-[#2457c5] hover:text-[#161616]"
+                      className="block truncate border-l-2 border-transparent py-0.5 pl-3 text-sm leading-6 text-muted hover:border-pine hover:text-ink"
                     >
                       {item.heading}
                     </a>

@@ -57,7 +57,7 @@ export default async function SubmittedToolsPage({
                 </div>
                 <StatusBadge status={website.status} />
               </div>
-              {website.shortDescription ? <p className="mt-4 text-sm leading-6 text-stone-600">{website.shortDescription}</p> : null}
+              {website.shortDescription ? <p className="mt-4 line-clamp-2 text-sm leading-6 text-muted">{website.shortDescription}</p> : null}
               <div className="mt-4 flex items-center justify-between gap-3">
                 <Link href={`/listing/${website.slug}`} className="min-w-0 truncate text-xs font-medium text-pine hover:underline">
                   {domainFromUrl(website.websiteUrl)}

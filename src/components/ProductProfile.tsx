@@ -89,13 +89,13 @@ export function ProductProfile({
             {introduction ? (
               <div className="grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
                 <dt className="font-semibold text-ink">Introduction</dt>
-                <dd className="text-stone-700">{introduction}</dd>
+                <dd className="text-[#334155]">{introduction}</dd>
               </div>
             ) : null}
             {addedOn ? (
               <div className="grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
                 <dt className="font-semibold text-ink">Added on</dt>
-                <dd className="text-stone-700">{addedOn}</dd>
+                <dd className="text-[#334155]">{addedOn}</dd>
               </div>
             ) : null}
           </dl>
@@ -109,7 +109,7 @@ export function ProductProfile({
                   </a>
                 </li>
               ) : (
-                <li key={pill} className="inline-flex rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink">
+                <li key={pill} className="inline-flex rounded-full bg-mist px-3 py-1.5 text-sm font-medium text-pine">
                   {pill}
                 </li>
               ),
@@ -136,7 +136,7 @@ export function ProductProfile({
           <ProductTabs sections={sections} />
           {description ? (
             <section id="product-information" className="mt-8 scroll-mt-24">
-              <p className="whitespace-pre-wrap text-base leading-7 text-stone-700">{description}</p>
+              <p className="whitespace-pre-wrap text-base leading-7 text-[#334155]">{description}</p>
             </section>
           ) : null}
           {productLines.length > 0 ? (
@@ -157,7 +157,7 @@ export function ProductProfile({
           {pricing ? (
             <section id="pricing" className="mt-10 scroll-mt-24">
               <h2 className="text-xl font-semibold">Pricing</h2>
-              <p className="mt-3 whitespace-pre-wrap text-base leading-7 text-stone-700">{pricing}</p>
+              <p className="mt-3 whitespace-pre-wrap text-base leading-7 text-[#334155]">{pricing}</p>
             </section>
           ) : null}
         </div>
@@ -179,7 +179,7 @@ function ProductTabs({ sections }: { sections: { id: string; label: string }[] }
               key={section.id}
               href={`#${section.id}`}
               onClick={() => setActive(section.id)}
-              className={`shrink-0 border-b-2 pb-3 ${selected ? "border-[#5b46f5] text-[#5b46f5]" : "border-transparent text-[#1c1c1c] hover:text-[#5b46f5]"}`}
+              className={`shrink-0 border-b-2 pb-3 ${selected ? "border-pine text-pine" : "border-transparent text-ink hover:text-pine"}`}
             >
               {section.label}
             </a>
@@ -196,7 +196,7 @@ function DetailList({ title, items }: { title: string; items: string[] }) {
       <h2 className="text-xl font-semibold">{title}</h2>
       <ul className="mt-4 space-y-2">
         {items.map((item, index) => (
-          <li key={`${index}-${item}`} className="flex gap-3 text-sm leading-6 text-stone-700">
+          <li key={`${index}-${item}`} className="flex gap-3 text-sm leading-6 text-[#334155]">
             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-pine" />
             {item}
           </li>

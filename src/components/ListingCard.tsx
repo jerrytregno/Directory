@@ -23,7 +23,7 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
         </div>
         <span className="shrink-0 rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-pine">Free</span>
       </div>
-      <p className="mt-4 h-12 overflow-hidden text-sm leading-6 text-muted [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
+      <p className="mt-3 line-clamp-2 text-sm leading-5 text-muted">
         {(listing.tagline || listing.shortDescription).replace(/\s+/g, " ")}
       </p>
       <Link href={`/listing/${listing.slug}`} className="mt-4 truncate text-xs font-medium text-pine hover:underline">
@@ -36,7 +36,7 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
 export function ListingGrid({ listings }: { listings: ListingCardData[] }) {
   if (listings.length === 0) {
     return (
-      <p className="rounded-[1.6rem] border border-dashed border-pine/25 bg-white/70 px-6 py-12 text-sm text-muted">
+      <p className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-sm text-muted">
         No listings yet.
       </p>
     );

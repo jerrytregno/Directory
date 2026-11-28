@@ -9,8 +9,8 @@ const styles: Record<string, string> = {
   featured: "bg-sand text-ink",
   scheduled: "bg-sand text-amber",
   active: "bg-mist text-pine",
-  completed: "bg-stone-100 text-stone-700",
-  inactive: "bg-stone-100 text-muted",
+  completed: "bg-sand text-ink",
+  inactive: "bg-sand text-muted",
 };
 
 const labels: Record<string, string> = {
@@ -31,7 +31,7 @@ const labels: Record<string, string> = {
 export function StatusBadge({ status }: { status: string }) {
   const label = labels[status] ?? status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status] ?? "bg-stone-100 text-stone-700"}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status] ?? "bg-sand text-ink"}`}>
       {label}
     </span>
   );

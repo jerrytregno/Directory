@@ -29,7 +29,7 @@ export function Pagination({
           href={`${pathname}${listingPath(params, number)}`}
           aria-current={number === page ? "page" : undefined}
           className={`inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-semibold ${
-            number === page ? "bg-pine text-white" : "border border-line bg-white text-ink hover:border-stone-300"
+            number === page ? "bg-pine text-white" : "border border-line bg-white text-ink hover:border-pine/30"
           }`}
         >
           {number}
@@ -44,10 +44,10 @@ export function Pagination({
 
 function PageLink({ href, disabled, children }: { href: string; disabled: boolean; children: React.ReactNode }) {
   if (disabled) {
-    return <span className="inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold text-stone-300">{children}</span>;
+    return <span className="inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold text-muted/50">{children}</span>;
   }
   return (
-    <Link href={href} className="inline-flex h-10 items-center rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-stone-300">
+    <Link href={href} className="inline-flex h-10 items-center rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-pine/30">
       {children}
     </Link>
   );

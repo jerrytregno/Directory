@@ -157,7 +157,7 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 shadow-[0_8px_24px_rgba(15,23,42,0.04)] backdrop-blur-md">
-      <div className="relative flex h-[72px] w-full items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+      <div className="relative mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Logo />
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex">
           {links.map((link) => {
@@ -173,7 +173,7 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-white sm:h-10 sm:w-10 lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-white sm:h-10 sm:w-10 lg:hidden"
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((value) => !value)}
@@ -205,7 +205,7 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
               const href = link.href === "/submit" && !user ? "/signup?next=/submit" : link.href;
               const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
               return (
-                <Link key={link.href} href={href} className={`rounded-lg px-3 py-2.5 text-sm font-medium ${active ? "bg-mist text-ink" : "text-muted"}`}>
+                <Link key={link.href} href={href} className={`rounded-full px-3 py-2.5 text-sm font-medium ${active ? "bg-mist text-ink" : "text-muted hover:bg-sand hover:text-ink"}`}>
                   {link.label}
                 </Link>
               );

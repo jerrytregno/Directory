@@ -69,7 +69,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <h2 className="text-2xl font-extrabold">Websites</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {websites.map((site) => (
-              <Link key={site.url} href={site.href} className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-pine/40">
+              <Link key={site.url} href={site.href} className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_16px_40px_rgba(99,91,255,0.12)]">
                 <div className="flex items-start gap-3">
                   {site.logo ? (
                     <img src={site.logo} alt="" className="h-12 w-12 shrink-0 rounded-xl border border-line bg-white object-cover" />

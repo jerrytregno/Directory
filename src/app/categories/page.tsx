@@ -38,7 +38,7 @@ export default async function CategoriesPage({
           name="q"
           defaultValue={q}
           placeholder="Search categories"
-          className="h-11 w-full bg-transparent px-3 text-sm text-ink outline-none placeholder:text-stone-400"
+          className="h-11 w-full bg-transparent px-3 text-sm text-ink outline-none placeholder:text-slate-400"
         />
         <button className={buttonClass} type="submit">
           Search
@@ -52,7 +52,7 @@ export default async function CategoriesPage({
             <Link
               key={category.id}
               href={`/category/${category.slug}`}
-              className="rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-pine/40"
+              className="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_16px_40px_rgba(99,91,255,0.12)]"
             >
               <CategoryIcon slug={category.slug} />
               <h2 className="mt-4 text-lg font-semibold">{category.name}</h2>
