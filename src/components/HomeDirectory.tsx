@@ -8,15 +8,9 @@ export type { HomeSite };
 const TABS = ["Today", "New", "Most used"] as const;
 const FILTERS = ["All", "Apps", "Image", "Writing", "Search", "Design", "Video", "Developer"] as const;
 
-function Mark({ name, logoUrl }: { name: string; logoUrl: string | null }) {
-  if (logoUrl) {
-    return <img src={logoUrl} alt="" className="h-10 w-10 rounded-xl border border-line bg-white object-cover" />;
-  }
-  return (
-    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-mist text-sm font-bold text-pine">
-      {name.trim().charAt(0).toUpperCase()}
-    </span>
-  );
+function Mark({ logoUrl }: { logoUrl: string | null }) {
+  if (!logoUrl) return null;
+  return <img src={logoUrl} alt="" className="h-10 w-10 rounded-xl border border-line bg-white object-cover" />;
 }
 
 function SiteLink({ site, className, children }: { site: HomeSite; className?: string; children: ReactNode }) {
@@ -70,7 +64,7 @@ export function HomeDirectory({ sites, articles }: { sites: HomeSite[]; articles
           {side.map((site) => (
             <SiteLink key={site.id} site={site} className="block rounded-2xl border border-[#eadccb] bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5">
               <span className="flex items-center gap-3">
-                <Mark name={site.name} logoUrl={site.logoUrl} />
+                <Mark logoUrl={site.logoUrl} />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold text-ink">{site.name}</span>
                   <span className="mt-1 line-clamp-2 block text-xs leading-5 text-muted">{site.description}</span>
@@ -99,7 +93,7 @@ export function HomeDirectory({ sites, articles }: { sites: HomeSite[]; articles
             {main.map((site) => (
               <li key={site.id}>
                 <SiteLink site={site} className="flex gap-3 py-4">
-                  <Mark name={site.name} logoUrl={site.logoUrl} />
+                  <Mark logoUrl={site.logoUrl} />
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-ink">{site.name}</span>
                     <span className="mt-1 line-clamp-2 block text-sm leading-6 text-muted">{site.description}</span>

@@ -3,25 +3,23 @@
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --color-paper: #f3ebe1;
-  --color-ink: #23170f;
-  --color-muted: #6d5c50;
-  --color-line: #e4d5c4;
-  --color-pine: #c65a22;
-  --color-pine-dark: #9a3f14;
-  --color-mist: #f6e4d2;
-  --color-sand: #efe2d2;
+  --color-paper: #f8fafc;
+  --color-ink: #111827;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-pine: #635bff;
+  --color-pine-dark: #4338ca;
+  --color-mist: #eef2ff;
+  --color-sand: #f1f5f9;
   --color-amber: #9a5b12;
   --color-rose: #c43b4a;
-  --color-night: #2c1b12;
-  --color-glow: #a33b2b;
+  --color-night: #111827;
+  --color-glow: #635bff;
 }
 
 @layer base {
   body {
     background-color: var(--color-paper);
-    background-image: radial-gradient(rgba(35, 23, 15, 0.14) 1px, transparent 1px);
-    background-size: 16px 16px;
     color: var(--color-ink);
     font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   }
@@ -34,7 +32,7 @@
   }
 
   ::selection {
-    background: #f0d7c4;
+    background: #eef2ff;
   }
 }
 
@@ -93,7 +91,7 @@
   vertical-align: top;
 }
 
-.article-body th { background: #f3ebe1; text-align: left; }
+.article-body th { background: #f8fafc; text-align: left; }
 
 .article-body code {
   border-radius: 0.35rem;
@@ -116,10 +114,3 @@
   color: inherit;
 }
 
-.tiptap p.is-editor-empty:first-child::before {
-  color: #a3a3a3;
-  content: attr(data-placeholder);
-  float: left;
-  height: 0;
-  pointer-events: none;
-}

@@ -6,7 +6,7 @@ import { Pagination } from "@/components/Pagination";
 import { GUEST_TOPICS } from "@/lib/guest-content";
 import { sponsoredGuestPostKeys } from "@/lib/ads";
 import { getPublishedGuestPosts } from "@/lib/guest-posts";
-import { popularArticle } from "@/lib/popular-article";
+import { listArticleCards } from "@/lib/article-store";
 import { buttonClass, inputClass } from "@/lib/styles";
 import { parsePage } from "@/lib/utils";
 
@@ -56,15 +56,7 @@ export default async function GuestPostsPage({
       </div>
       <AdSlots place="blog" embedded />
 
-      <section className="mt-10 rounded-2xl border border-line bg-white p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine">Popular article</p>
-        <h2 className="mt-2 text-2xl font-extrabold">
-          <Link href={popularArticle.href} className="hover:text-pine">
-            {popularArticle.title}
-          </Link>
-        </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{popularArticle.description}</p>
-      </section>
+      <PopularArticle />
 
       <form action="/guest-posts" className="mt-8 grid gap-3 rounded-2xl border border-line bg-white p-4 md:grid-cols-[1fr_240px_auto]">
         <input className={inputClass} name="q" defaultValue={q} placeholder="Search articles" aria-label="Search articles" />
@@ -108,5 +100,21 @@ export default async function GuestPostsPage({
         <Pagination pathname="/guest-posts" page={page} pages={pages} params={{ q: q || undefined, category: category || undefined }} />
       </section>
     </div>
+  );
+}
+
+function PopularArticle() {
+  const article = listArticleCards()[0];
+  if (!article) return null;
+  return (
+    <section className="mt-10 rounded-2xl border border-line bg-white p-6">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine">Popular article</p>
+      <h2 className="mt-2 text-2xl font-extrabold">
+        <Link href={`/articles/${article.slug}`} className="hover:text-pine">
+          {article.title}
+        </Link>
+      </h2>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">{article.description}</p>
+    </section>
   );
 }

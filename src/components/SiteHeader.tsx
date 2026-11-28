@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { logout } from "@/lib/actions/auth";
-import { popularArticle } from "@/lib/popular-article";
+import { articlesPath } from "@/lib/articles";
 
 type HeaderUser = { name: string; email: string; role: "user" | "admin" } | null;
 
@@ -83,32 +83,29 @@ function ProfileMenu({ user }: { user: NonNullable<HeaderUser> }) {
   );
 }
 
-const links = [
-  { href: "/submit", label: "Submit" },
-  { href: "/write-for-us", label: "Write" },
-  { href: "/advertise", label: "Advertise" },
-  { href: "/categories", label: "Categories" },
-  { href: popularArticle.href, label: popularArticle.navLabel },
-];
-
 export function SiteHeader({ user }: { user: HeaderUser }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const links = [
+    { href: "/", label: "Explore" },
+    { href: user?.role === "admin" ? "/admin/submit" : "/submit", label: "Submit Website" },
+    { href: articlesPath, label: "Articles" },
+  ];
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-transparent bg-[#f3ebe1]/85 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="relative flex h-[72px] w-full items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         <Logo />
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex">
           {links.map((link) => {
             const href = link.href === "/submit" && !user ? "/signup?next=/submit" : link.href;
-            const active = pathname.startsWith(link.href);
+            const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
             return (
-              <Link key={link.href} href={href} className={`text-sm font-medium ${active ? "text-ink" : "text-neutral-700 hover:text-ink"}`}>
+              <Link key={link.href} href={href} className={`text-sm font-medium transition ${active ? "text-ink" : "text-muted hover:text-ink"}`}>
                 {link.label}
               </Link>
             );
@@ -143,12 +140,13 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
         </div>
       </div>
       {open ? (
-        <div className="border-t border-line bg-[#f3ebe1] px-4 py-4 lg:hidden">
+        <div className="border-t border-line bg-white px-4 py-4 lg:hidden">
           <div className="mx-auto flex max-w-6xl flex-col gap-1">
             {links.map((link) => {
               const href = link.href === "/submit" && !user ? "/signup?next=/submit" : link.href;
+              const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
               return (
-                <Link key={link.href} href={href} className="rounded-lg px-3 py-2.5 text-sm font-medium">
+                <Link key={link.href} href={href} className={`rounded-lg px-3 py-2.5 text-sm font-medium ${active ? "bg-mist text-ink" : "text-muted"}`}>
                   {link.label}
                 </Link>
               );

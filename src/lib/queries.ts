@@ -25,6 +25,7 @@ export type ListingCardData = {
   id: string;
   name: string;
   slug: string;
+  tagline: string;
   shortDescription: string;
   websiteUrl: string;
   logoUrl: string | null;
@@ -158,6 +159,7 @@ function toCard(
     id: listing.id,
     name: listing.name,
     slug: listing.slug,
+    tagline: listing.tagline,
     shortDescription: listing.shortDescription,
     websiteUrl: listing.websiteUrl,
     logoUrl: listing.logoUrl,
@@ -360,7 +362,7 @@ export const getListingBySlug = cache(async (slug: string) => {
   });
   const publicListing = await getListing(getPublicDb(), slug);
   if (publicListing && isSampleListing(publicListing)) return null;
-  if (publicListing?.status === "approved") return present(publicListing);
+  if (publicListing?.status === "approved" || publicListing?.status === "pending") return present(publicListing);
   const owned = await tryUserFirestore((db) => getListing(db, slug));
   if (!owned) return null;
   return present(owned);

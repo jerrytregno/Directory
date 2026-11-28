@@ -5,6 +5,7 @@ import { ListingGrid } from "@/components/ListingCard";
 import { getPublishedGuestPosts } from "@/lib/guest-posts";
 import { getCategories, getDirectory } from "@/lib/queries";
 import { buttonClass, inputClass } from "@/lib/styles";
+import { searchWebsites } from "@/lib/website-search";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const categoryMatches = query
     ? categories.filter((category) => category.name.toLowerCase().includes(needle) || category.description.toLowerCase().includes(needle))
     : [];
-  const empty = query && directory.listings.length === 0 && articleMatches.length === 0 && categoryMatches.length === 0;
+  const websites = query ? searchWebsites(query) : [];
+  const empty = query && directory.listings.length === 0 && articleMatches.length === 0 && categoryMatches.length === 0 && websites.length === 0;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
@@ -41,8 +43,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </button>
       </form>
 
-      {!query ? <p className="mt-8 text-sm text-muted">Type a word to search across SaaSListingHub.</p> : null}
-      {empty ? <p className="mt-8 text-sm text-muted">Nothing published matches “{query}”.</p> : null}
+      {!query ? <p className="mt-8 text-sm text-muted">Type a word to search by name, description, category, or tag.</p> : null}
+      {empty ? (
+        <div className="mt-8 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
+          <p className="text-base font-semibold text-ink">No matches for “{query}”</p>
+          <p className="mt-2 text-sm text-muted">Try a product name, a category, or a shorter keyword.</p>
+        </div>
+      ) : null}
 
       {categoryMatches.length > 0 ? (
         <section className="mt-10">
@@ -51,6 +58,31 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {categoryMatches.map((category) => (
               <Link key={category.id} href={`/category/${category.slug}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-pine">
                 {category.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {websites.length > 0 ? (
+        <section className="mt-10">
+          <h2 className="text-2xl font-extrabold">Websites</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {websites.map((site) => (
+              <Link key={site.url} href={site.href} className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-pine/40">
+                <div className="flex items-start gap-3">
+                  {site.logo ? (
+                    <img src={site.logo} alt="" className="h-12 w-12 shrink-0 rounded-xl border border-line bg-white object-cover" />
+                  ) : null}
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-semibold text-ink">{site.name}</h3>
+                    <p className="mt-0.5 truncate text-sm font-medium text-pine">{site.domain}</p>
+                  </div>
+                </div>
+                {site.slogan ? <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-stone-600">{site.slogan}</p> : null}
+                {site.tags.length > 0 ? (
+                  <p className="mt-4 truncate text-xs text-muted">{site.tags.join(" · ")}</p>
+                ) : null}
               </Link>
             ))}
           </div>

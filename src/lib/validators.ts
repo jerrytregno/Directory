@@ -55,17 +55,32 @@ export const resetSchema = z.object({
     .max(72, "Password must be 72 characters or fewer."),
 });
 
+function wordCount(value: string) {
+  return value.trim().split(/\s+/).filter(Boolean).length;
+}
+
 export const listingSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(80, "Name must be 80 characters or fewer."),
   websiteUrl: requiredUrl,
+  tagline: z.string().trim().min(2, "Add a tagline.").max(140, "Tagline must be 140 characters or fewer."),
   shortDescription: z
     .string()
     .trim()
-    .min(20, "Short description must be at least 20 characters.")
-    .max(180, "Short description must be 180 characters or fewer."),
-  fullDescription: z.string().trim().max(5000, "Description must be 5000 characters or fewer."),
-  features: z.string().trim().max(2000, "Features must be 2000 characters or fewer."),
-  products: z.string().trim().max(2000, "Products must be 2000 characters or fewer."),
+    .max(2000, "Short description must be 60 words or fewer.")
+    .refine((value) => {
+      const count = wordCount(value);
+      return count >= 20 && count <= 60;
+    }, "Short description must be 20 to 60 words."),
+  fullDescription: z
+    .string()
+    .trim()
+    .max(8000, "Full description must be 500 words or fewer.")
+    .refine((value) => {
+      const count = wordCount(value);
+      return count >= 100 && count <= 500;
+    }, "Full description must be 100 to 500 words."),
+  features: z.string().trim().min(2, "Add at least one feature.").max(2000, "Features must be 2000 characters or fewer."),
+  products: z.string().trim().min(2, "Add the products or services.").max(2000, "Products must be 2000 characters or fewer."),
   benefits: z.string().trim().max(2000, "Benefits must be 2000 characters or fewer."),
   region: z.string().trim().max(80, "Region must be 80 characters or fewer."),
   pricingDetails: z.string().trim().max(1000, "Pricing details must be 1000 characters or fewer."),
@@ -73,9 +88,9 @@ export const listingSchema = z.object({
     .string()
     .trim()
     .refine((value) => value === "" || (INDUSTRIES as readonly string[]).includes(value), "Choose an industry."),
-  tags: z.string().trim().max(200, "Tags must be 200 characters or fewer."),
-  categoryId: z.string().trim(),
-  businessType: z.string().trim().max(40, "Business type must be 40 characters or fewer."),
+  tags: z.string().trim().min(2, "Add at least one tag.").max(200, "Tags must be 200 characters or fewer."),
+  categoryId: z.string().trim().min(2, "Add a category.").max(80, "Category must be 80 characters or fewer."),
+  businessType: z.string().trim().min(2, "Add a business type.").max(40, "Business type must be 40 characters or fewer."),
   pricingModel: z
     .string()
     .trim()
@@ -107,7 +122,7 @@ export const categorySchema = z.object({
 export const reviewSchema = z.object({
   listingId: z.string().trim().min(1),
   rating: z.coerce.number().int().min(1, "Choose a rating from 1 to 5.").max(5),
-  body: z.string().trim().min(10, "Write at least 10 characters.").max(1000, "Reviews must be 1000 characters or fewer."),
+  body: z.string().trim().min(10, "Write at least 10 characters.").max(10000, "Reviews must be 10000 characters or fewer."),
 });
 
 export const claimSchema = z.object({

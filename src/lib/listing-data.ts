@@ -9,6 +9,7 @@ export function readListingForm(formData: FormData) {
   const parsed = listingSchema.safeParse({
     name: formString(formData, "name"),
     websiteUrl: formString(formData, "websiteUrl"),
+    tagline: formString(formData, "tagline"),
     shortDescription: formString(formData, "shortDescription"),
     fullDescription: formString(formData, "fullDescription"),
     features: formString(formData, "features"),
@@ -55,6 +56,7 @@ export async function buildListingWrite(db: Firestore, input: ListingInput, owne
     name: input.name,
     websiteUrl: input.websiteUrl.trim(),
     websiteKey: key,
+    tagline: input.tagline,
     shortDescription: input.shortDescription,
     fullDescription: input.fullDescription,
     features: input.features,
@@ -77,6 +79,7 @@ export async function buildListingWrite(db: Firestore, input: ListingInput, owne
     ownerEmail: owner.email.toLowerCase(),
     searchText: buildSearchText([
       input.name,
+      input.tagline,
       input.shortDescription,
       input.fullDescription,
       input.features,

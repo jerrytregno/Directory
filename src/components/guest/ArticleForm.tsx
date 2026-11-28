@@ -2,7 +2,6 @@
 
 import ImageExtension from "@tiptap/extension-image";
 import LinkExtension from "@tiptap/extension-link";
-import Placeholder from "@tiptap/extension-placeholder";
 import Table from "@tiptap/extension-table";
 import TableCell from "@tiptap/extension-table-cell";
 import TableHeader from "@tiptap/extension-table-header";
@@ -62,7 +61,6 @@ export function ArticleForm({
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       LinkExtension.configure({ openOnClick: false, autolink: true, HTMLAttributes: { rel: "noopener noreferrer", target: "_blank" } }),
       ImageExtension,
-      Placeholder.configure({ placeholder: "Write the article…" }),
       Table.configure({ resizable: false }),
       TableRow,
       TableHeader,

@@ -27,8 +27,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={sans.variable}>
       <body className="flex min-h-screen flex-col antialiased">
         <SiteHeader user={session ? { name: session.name, email: session.email, role: session.role } : null} />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <main className="flex flex-1 flex-col">{children}</main>
+        <SiteFooter owner={session?.role === "admin"} />
       </body>
     </html>
   );

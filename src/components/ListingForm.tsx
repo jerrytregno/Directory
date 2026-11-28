@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { adminUpdateListing } from "@/lib/actions/admin";
@@ -10,13 +10,14 @@ import { Field } from "@/components/Field";
 import { ListingLogo } from "@/components/ListingLogo";
 import { Notice } from "@/components/Notice";
 import { INDUSTRIES } from "@/lib/constants";
-import { buttonClass, inputClass } from "@/lib/styles";
+import { buttonClass, buttonSecondaryClass, inputClass } from "@/lib/styles";
 import { initialActionState } from "@/lib/types";
 
 export type ListingFormValues = {
   id: string;
   name: string;
   websiteUrl: string;
+  tagline: string;
   shortDescription: string;
   fullDescription: string;
   features: string;
@@ -41,6 +42,7 @@ export type ListingFormValues = {
   featured: boolean;
   verified?: boolean;
   rejectionNote: string;
+  categoryLabel?: string;
 };
 
 export function ListingForm({
@@ -48,31 +50,73 @@ export function ListingForm({
   categories,
   listing,
   manual = false,
+  scraped = false,
+  returnTo,
 }: {
   mode: "create" | "owner" | "admin";
   categories: { id: string; name: string }[];
   listing?: ListingFormValues;
   manual?: boolean;
+  scraped?: boolean;
+  returnTo?: string;
+}) {
+  if (mode === "create" && !manual) {
+    return <CreateListingForm returnTo={returnTo} />;
+  }
+
+  if (mode === "create" && manual && scraped) {
+    return <ScrapedManualForm categories={categories} returnTo={returnTo} />;
+  }
+
+  return <ListingFields mode={mode} categories={categories} listing={listing} returnTo={returnTo} />;
+}
+
+function ListingFields({
+  mode,
+  categories,
+  listing,
+  returnTo,
+}: {
+  mode: "create" | "owner" | "admin";
+  categories: { id: string; name: string }[];
+  listing?: ListingFormValues;
+  returnTo?: string;
 }) {
   const action = mode === "create" ? createListing : mode === "admin" ? adminUpdateListing : updateOwnListing;
   const [state, formAction, pending] = useActionState(action, initialActionState);
   const [preview, setPreview] = useState<string | null>(listing?.logoUrl ?? null);
   const errors = state.fieldErrors ?? {};
-
-  if (mode === "create" && !manual) {
-    return <CreateListingForm />;
-  }
+  const categoryName = categories.find((category) => category.id === listing?.categoryId)?.name || listing?.categoryLabel || "";
 
   return (
-    <form action={formAction} className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-8">
-      {listing ? <input type="hidden" name="id" value={listing.id} /> : null}
+    <form
+      action={formAction}
+      className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-8"
+      spellCheck={false}
+      autoCorrect="off"
+      autoCapitalize="off"
+      data-gramm="false"
+      onSubmit={() => {
+        if (mode === "create") sessionStorage.removeItem(SCRAPE_DRAFT_KEY);
+      }}
+    >
+      {listing?.id ? <input type="hidden" name="id" value={listing.id} /> : null}
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
+      {mode === "create" && listing?.logoUrl ? <input type="hidden" name="scrapedLogoUrl" value={listing.logoUrl} /> : null}
+      {mode !== "admin" ? <input type="hidden" name="industry" value={listing?.industry ?? ""} /> : null}
       {state.error ? <Notice tone="error">{state.error}</Notice> : null}
       {mode === "owner" ? (
         <Notice tone="info">
           Saving sends this listing back to pending. It stays off the public directory until an admin approves it again.
         </Notice>
       ) : null}
-      {mode === "create" ? <Notice tone="info">Submission is free. Your listing stays pending until an admin approves it.</Notice> : null}
+      {mode === "create" ? (
+        <Notice tone="info">
+          {listing
+            ? "We filled in what we could read from the website. Empty fields were not found, so add those yourself, then submit. Submission is free and stays pending until an admin approves it."
+            : "Submission is free. Your listing stays pending until an admin approves it."}
+        </Notice>
+      ) : null}
 
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Business / product name" htmlFor="name" error={errors.name}>
@@ -82,17 +126,12 @@ export function ListingForm({
           <input id="websiteUrl" name="websiteUrl" type="url" required defaultValue={listing?.websiteUrl} placeholder="https://" className={inputClass} />
         </Field>
         <Field label="Category" htmlFor="categoryId" error={errors.categoryId}>
-          <input
-            id="categoryId"
-            name="categoryId"
-            defaultValue={categories.find((category) => category.id === listing?.categoryId)?.name ?? ""}
-            className={inputClass}
-          />
+          <input id="categoryId" name="categoryId" required minLength={2} maxLength={80} defaultValue={categoryName} className={inputClass} />
         </Field>
         <Field label="Business type" htmlFor="businessType" error={errors.businessType}>
-          <input id="businessType" name="businessType" maxLength={40} defaultValue={listing?.businessType ?? ""} className={inputClass} />
+          <input id="businessType" name="businessType" required minLength={2} maxLength={40} defaultValue={listing?.businessType ?? ""} className={inputClass} />
         </Field>
-        <Field label="Region" htmlFor="region" error={errors.region} hint="Where the business is based, or the places it serves.">
+        <Field label="Region (optional)" htmlFor="region" error={errors.region} hint="Where the business is based, or the places it serves. Leave this blank if it does not apply.">
           <input id="region" name="region" maxLength={80} defaultValue={listing?.region ?? ""} className={inputClass} />
         </Field>
         {mode === "admin" ? (
@@ -114,32 +153,22 @@ export function ListingForm({
         </Field>
       </div>
 
-      <Field label="Short description" htmlFor="shortDescription" error={errors.shortDescription} hint="20 to 180 characters. This appears on listing cards.">
-        <textarea
-          id="shortDescription"
-          name="shortDescription"
-          required
-          minLength={20}
-          maxLength={180}
-          rows={3}
-          defaultValue={listing?.shortDescription}
-          className={inputClass}
-        />
+      <Field label="Tagline" htmlFor="tagline" error={errors.tagline} hint="One line that says what the product does.">
+        <input id="tagline" name="tagline" required minLength={2} maxLength={140} defaultValue={listing?.tagline} className={inputClass} />
       </Field>
-      <Field label="Detailed description" htmlFor="fullDescription" error={errors.fullDescription}>
-        <textarea id="fullDescription" name="fullDescription" maxLength={5000} rows={6} defaultValue={listing?.fullDescription} className={inputClass} />
+      <ShortDescriptionField defaultValue={listing?.shortDescription || ""} error={errors.shortDescription} />
+      <FullDescriptionField defaultValue={listing?.fullDescription || ""} error={errors.fullDescription} />
+      <Field label="Products or services" htmlFor="products" error={errors.products} hint="Put one product or service on each line.">
+        <textarea id="products" name="products" required minLength={2} maxLength={2000} rows={4} defaultValue={listing?.products} className={inputClass} />
       </Field>
-      <Field label="Products" htmlFor="products" error={errors.products} hint="Optional. Put one product or service on each line.">
-        <textarea id="products" name="products" maxLength={2000} rows={5} defaultValue={listing?.products} className={inputClass} />
+      <Field label="Features" htmlFor="features" error={errors.features} hint="Put one feature on each line.">
+        <textarea id="features" name="features" required minLength={2} maxLength={2000} rows={4} defaultValue={listing?.features} className={inputClass} />
       </Field>
-      <Field label="Features" htmlFor="features" error={errors.features} hint="Optional. Put one feature on each line.">
-        <textarea id="features" name="features" maxLength={2000} rows={5} defaultValue={listing?.features} className={inputClass} />
-      </Field>
-      <Field label="Benefits" htmlFor="benefits" error={errors.benefits} hint="Optional. Put one benefit on each line.">
+      <Field label="Benefits (optional)" htmlFor="benefits" error={errors.benefits} hint="Put one benefit on each line. Leave this blank if you don't have any.">
         <textarea id="benefits" name="benefits" maxLength={2000} rows={4} defaultValue={listing?.benefits} className={inputClass} />
       </Field>
-      <Field label="Tags" htmlFor="tags" error={errors.tags} hint="Optional. Separate keywords with commas.">
-        <input id="tags" name="tags" maxLength={200} defaultValue={listing?.tags} className={inputClass} />
+      <Field label="Tags" htmlFor="tags" error={errors.tags} hint="Separate keywords with commas.">
+        <input id="tags" name="tags" required minLength={2} maxLength={200} defaultValue={listing?.tags} className={inputClass} />
       </Field>
 
       <div className="grid gap-5 md:grid-cols-3">
@@ -149,18 +178,15 @@ export function ListingForm({
         <Field label="LinkedIn URL" htmlFor="linkedinUrl" error={errors.linkedinUrl}>
           <input id="linkedinUrl" name="linkedinUrl" type="url" defaultValue={listing?.linkedinUrl} placeholder="https://" className={inputClass} />
         </Field>
-        <Field label="Product Hunt URL" htmlFor="productHuntUrl" error={errors.productHuntUrl}>
+        <Field label="Product Hunt URL (optional)" htmlFor="productHuntUrl" error={errors.productHuntUrl} hint="Leave this blank if the product is not on Product Hunt.">
           <input id="productHuntUrl" name="productHuntUrl" type="url" defaultValue={listing?.productHuntUrl} placeholder="https://" className={inputClass} />
         </Field>
         <Field label="GitHub repo URL" htmlFor="githubUrl" error={errors.githubUrl}>
           <input id="githubUrl" name="githubUrl" type="url" defaultValue={listing?.githubUrl} placeholder="https://" className={inputClass} />
         </Field>
-        <Field label="Demo video URL" htmlFor="demoVideoUrl" error={errors.demoVideoUrl}>
-          <input id="demoVideoUrl" name="demoVideoUrl" type="url" defaultValue={listing?.demoVideoUrl} placeholder="https://" className={inputClass} />
-        </Field>
       </div>
 
-      <Field label="Business logo" htmlFor="logo" error={errors.logo} hint="Optional. PNG, JPG, WEBP, or GIF up to 2MB.">
+      <Field label="Business logo" htmlFor="logo" error={errors.logo} hint={listing?.logoUrl ? "PNG, JPG, WEBP, or GIF up to 2MB. Leave this blank to keep the current logo." : "PNG, JPG, WEBP, or GIF up to 2MB."}>
         <div className="flex flex-wrap items-center gap-4">
           {preview ? <ListingLogo name={listing?.name || "Listing"} logoUrl={preview} size="lg" /> : null}
           <input
@@ -168,6 +194,7 @@ export function ListingForm({
             name="logo"
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
+            required={mode !== "admin" && !listing?.logoUrl}
             className="text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-mist file:px-4 file:py-2 file:text-sm file:font-semibold file:text-pine"
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -198,6 +225,9 @@ export function ListingForm({
           </label>
         ) : null}
       </Field>
+      <Field label="Demo video (optional)" htmlFor="demoVideoUrl" error={errors.demoVideoUrl} hint="YouTube, Vimeo, or a direct link to the video. Leave this blank if you don't have one.">
+        <input id="demoVideoUrl" name="demoVideoUrl" type="url" defaultValue={listing?.demoVideoUrl} placeholder="https://" className={inputClass} />
+      </Field>
 
       {mode === "admin" && listing ? (
         <div className="grid gap-5 border-t border-line pt-6 md:grid-cols-2">
@@ -222,11 +252,114 @@ export function ListingForm({
         </div>
       ) : null}
 
-      <button type="submit" className={buttonClass} disabled={pending}>
-        {pending ? "Saving..." : mode === "create" ? "Submit listing" : "Save listing"}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        {mode === "create" ? (
+          <Link href={returnTo || "/submit"} className={buttonSecondaryClass}>
+            Back
+          </Link>
+        ) : null}
+        <button type="submit" className={buttonClass} disabled={pending}>
+          {pending ? "Saving..." : mode === "create" ? "Submit listing" : "Save listing"}
+        </button>
+      </div>
     </form>
   );
+}
+
+function wordCount(value: string) {
+  return value.trim() ? value.trim().split(/\s+/).filter(Boolean).length : 0;
+}
+
+function FullDescriptionField({ defaultValue, error }: { defaultValue: string; error?: string }) {
+  const [value, setValue] = useState(defaultValue);
+  const count = wordCount(value);
+  return (
+    <Field label="Full description" htmlFor="fullDescription" error={error} hint="100 to 500 words.">
+      <textarea
+        id="fullDescription"
+        name="fullDescription"
+        required
+        rows={8}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        className={inputClass}
+      />
+      <p className={`mt-2 text-xs ${count > 0 && (count < 100 || count > 500) ? "text-rose" : "text-muted"}`}>{count} / 100–500 words</p>
+    </Field>
+  );
+}
+
+function ShortDescriptionField({ defaultValue, error }: { defaultValue: string; error?: string }) {
+  const [value, setValue] = useState(defaultValue);
+  const count = wordCount(value);
+  return (
+    <Field label="Short description" htmlFor="shortDescription" error={error} hint="20 to 60 words.">
+      <textarea
+        id="shortDescription"
+        name="shortDescription"
+        required
+        rows={4}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        className={inputClass}
+      />
+      <p className={`mt-2 text-xs ${count > 0 && (count < 20 || count > 60) ? "text-rose" : "text-muted"}`}>{count} / 20–60 words</p>
+    </Field>
+  );
+}
+
+function draftToListing(draft: ScrapeDraft): ListingFormValues {
+  return {
+    id: "",
+    name: draft.name,
+    websiteUrl: draft.websiteUrl,
+    tagline: draft.tagline,
+    shortDescription: draft.shortDescription,
+    fullDescription: draft.fullDescription,
+    features: draft.features,
+    products: draft.products,
+    benefits: draft.benefits,
+    region: draft.region,
+    pricingDetails: "",
+    industry: draft.industry,
+    tags: draft.tags,
+    gallery: [],
+    categoryId: "",
+    categoryLabel: draft.category,
+    businessType: draft.businessType,
+    pricingModel: "",
+    contactEmail: draft.contactEmail,
+    twitterUrl: draft.twitterUrl,
+    linkedinUrl: draft.linkedinUrl,
+    productHuntUrl: "",
+    githubUrl: draft.githubUrl,
+    demoVideoUrl: draft.demoVideoUrl,
+    logoUrl: draft.logoUrl || null,
+    status: "pending",
+    featured: false,
+    rejectionNote: "",
+  };
+}
+
+function ScrapedManualForm({ categories, returnTo }: { categories: { id: string; name: string }[]; returnTo?: string }) {
+  const [listing, setListing] = useState<ListingFormValues | undefined>();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const raw = sessionStorage.getItem(SCRAPE_DRAFT_KEY);
+    if (raw) {
+      try {
+        const saved = JSON.parse(raw) as Partial<ScrapeDraft>;
+        setListing(draftToListing({ ...saved, name: saved.name || "", websiteUrl: saved.websiteUrl || "", tagline: saved.tagline || "", shortDescription: saved.shortDescription || "", fullDescription: saved.fullDescription || "", githubUrl: saved.githubUrl || "", demoVideoUrl: saved.demoVideoUrl || "", twitterUrl: saved.twitterUrl || "", linkedinUrl: saved.linkedinUrl || "", contactEmail: saved.contactEmail || "", logoUrl: saved.logoUrl || "", businessType: saved.businessType || "", industry: saved.industry || "", region: saved.region || "", products: saved.products || "", benefits: saved.benefits || "", tags: saved.tags || "", category: saved.category || "", features: saved.features || "" }));
+      } catch {
+        sessionStorage.removeItem(SCRAPE_DRAFT_KEY);
+      }
+    }
+    setReady(true);
+  }, []);
+
+  if (!ready) return <p className="text-sm text-muted">Loading the details we found...</p>;
+  return <ListingFields mode="create" categories={categories} listing={listing} returnTo={returnTo} />;
 }
 
 function websiteAddress(value: string) {
@@ -236,7 +369,7 @@ function websiteAddress(value: string) {
   return `https://${trimmed.replace(/^\/+/, "")}`;
 }
 
-function CreateListingForm() {
+function CreateListingForm({ returnTo }: { returnTo?: string }) {
   const router = useRouter();
   const [launchUrl, setLaunchUrl] = useState("https://");
   const [scraping, setScraping] = useState(false);
@@ -292,6 +425,7 @@ function CreateListingForm() {
         benefits?: string;
         tags?: string;
         category?: string;
+        features?: string;
       };
       if (!response.ok) {
         setScrapeError(data.error || "Could not read that website.");
@@ -300,7 +434,8 @@ function CreateListingForm() {
       const draft: ScrapeDraft = {
         name: data.name || "",
         websiteUrl: data.websiteUrl || address,
-        shortDescription: data.slogan || "",
+        tagline: data.slogan || "",
+        shortDescription: "",
         fullDescription: data.description || "",
         githubUrl: data.githubUrl || "",
         demoVideoUrl: data.demoVideoUrl || "",
@@ -315,9 +450,11 @@ function CreateListingForm() {
         benefits: data.benefits || "",
         tags: data.tags || "",
         category: data.category || "",
+        features: data.features || "",
       };
       sessionStorage.setItem(SCRAPE_DRAFT_KEY, JSON.stringify(draft));
-      router.push("/submit/review");
+      if (returnTo) sessionStorage.setItem("blazly-submit-return", returnTo);
+      router.push(returnTo ? `${returnTo}/manual?scraped=1` : "/submit/manual?scraped=1");
     } catch {
       setScrapeError("Could not read that website.");
     } finally {
@@ -330,7 +467,7 @@ function CreateListingForm() {
       <section className="rounded-3xl border border-line bg-white p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-glow">Your website</p>
         <h2 className="mt-3 text-4xl font-extrabold tracking-tight">Add a site to SaaSListingHub</h2>
-        <p className="mt-3 text-base leading-7 text-muted">Enter the address. We read the business, description, products, and region, then you can edit them.</p>
+        <p className="mt-3 text-base leading-7 text-muted">Enter the address. We read what the site shares, then open the form so you can fill anything that was left blank.</p>
         <form noValidate onSubmit={readWebsite} className="mt-6 flex flex-col gap-3 sm:flex-row">
           <label className="sr-only" htmlFor="launch-url">
             Website name
@@ -355,9 +492,6 @@ function CreateListingForm() {
           </button>
         </form>
         {scrapeError ? <p className="mt-3 text-sm text-rose">{scrapeError}</p> : null}
-        <Link href="/submit/manual" className="mt-4 inline-block text-sm font-semibold text-ink underline">
-          Fill it in manually
-        </Link>
       </section>
     </div>
   );

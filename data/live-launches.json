@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "swatle",
+    "name": "Swatle",
+    "slogan": "Swatle is an AI-powered business platform.",
+    "logo": "/uploads/437f9334-64ea-4962-a03b-38f2a033cfdc.png",
+    "url": "https://www.swatle.ai/",
+    "domain": "swatle.ai",
+    "tags": [
+      "AI",
+      "Business Platform"
+    ],
+    "pricing": "",
+    "createdAt": "2026-11-28T15:34:23.654Z"
+  },
+  {
+    "slug": "blazly",
+    "name": "Blazly.ai",
+    "slogan": "15 AI Agents. One Platform. Smarter Marketing.",
+    "logo": "/uploads/d3537fc7-140b-4afe-bec1-06bb96ece7b6.png",
+    "url": "https://www.blazly.ai/",
+    "domain": "blazly.ai",
+    "tags": [
+      "AI",
+      "SEO",
+      "GEO",
+      "AEO",
+      "Marketing",
+      "Software"
+    ],
+    "pricing": "",
+    "createdAt": "2026-11-28T12:30:31.816Z"
+  }
+]

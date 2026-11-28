@@ -32,13 +32,19 @@ function redirectToLogin(request: NextRequest) {
   return clearAuth(NextResponse.redirect(url));
 }
 
+function withPath(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.set("x-pathname", request.nextUrl.pathname);
+  return headers;
+}
+
 export async function middleware(request: NextRequest) {
   const sessionToken = request.cookies.get(COOKIE_NAME)?.value;
   const session = sessionToken ? await verifySessionToken(sessionToken) : null;
   const protectedPath = isProtected(request.nextUrl.pathname);
 
   if (!session) {
-    if (!protectedPath) return NextResponse.next();
+    if (!protectedPath) return NextResponse.next({ request: { headers: withPath(request) } });
     const url = request.nextUrl.clone();
     url.pathname = request.nextUrl.pathname === "/submit" || request.nextUrl.pathname.startsWith("/submit/") ? "/signup" : "/login";
     url.searchParams.set("next", request.nextUrl.pathname);
@@ -61,7 +67,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  const headers = new Headers(request.headers);
+  const headers = withPath(request);
   headers.set("x-blazly-id-token", idToken);
   const response = NextResponse.next({ request: { headers } });
   if (refreshed) {

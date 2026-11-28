@@ -52,6 +52,7 @@ export type ListingRecord = {
   websiteUrl: string;
   websiteKey: string;
   logoUrl: string | null;
+  tagline: string;
   shortDescription: string;
   fullDescription: string;
   features: string;
@@ -177,6 +178,7 @@ function mapListing(id: string, data: Record<string, unknown>): ListingRecord {
     websiteUrl: text(data.websiteUrl),
     websiteKey: text(data.websiteKey),
     logoUrl: text(data.logoUrl) || null,
+    tagline: text(data.tagline),
     shortDescription: text(data.shortDescription),
     fullDescription: text(data.fullDescription),
     features: text(data.features),
@@ -331,6 +333,7 @@ export async function insertListing(db: Firestore, input: ListingInsert) {
       websiteUrl: input.websiteUrl,
       websiteKey: input.websiteKey,
       logoUrl: input.logoUrl,
+      tagline: input.tagline,
       shortDescription: input.shortDescription,
       fullDescription: input.fullDescription,
       features: input.features,

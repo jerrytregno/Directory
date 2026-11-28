@@ -14,15 +14,11 @@ export function GuestCard({ post, sponsored = false }: { post: GuestPost; sponso
   const minutes = readingMinutes(post.content);
   return (
     <Link href={`/guest-posts/${post.slug}`} className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-0.5 hover:border-pine/40">
-      <div className="aspect-[16/9] bg-mist">
-        {post.featuredImage ? (
+      {post.featuredImage ? (
+        <div className="aspect-[16/9] bg-mist">
           <img src={post.featuredImage} alt={post.title} className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full items-end bg-[linear-gradient(135deg,#f6e4d2,#f3ebe1_55%,#f8e7dc)] p-4 text-sm font-semibold text-pine">
-            {post.category || "Guest post"}
-          </div>
-        )}
-      </div>
+        </div>
+      ) : null}
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
           {post.category ? <p className="text-xs font-semibold uppercase tracking-[0.14em] text-pine">{post.category}</p> : null}

@@ -16,6 +16,7 @@ export default async function AdminEditListingPage({ params }: { params: Promise
     id: listing.id,
     name: listing.name,
     websiteUrl: listing.websiteUrl,
+    tagline: listing.tagline,
     shortDescription: listing.shortDescription,
     fullDescription: listing.fullDescription,
     features: listing.features,

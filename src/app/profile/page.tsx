@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { requireUser } from "@/lib/auth";
 import { getUserListings } from "@/lib/queries";
 import { buttonSecondaryClass } from "@/lib/styles";
-import { domainFromUrl, toolPath, websiteLogoUrl } from "@/lib/utils";
+import { domainFromUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +54,7 @@ export default async function ProfilePage({
             <li key={website.id} className="rounded-2xl border border-line bg-white p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                  <ListingLogo name={website.name} logoUrl={websiteLogoUrl(website.websiteUrl)} />
+                  <ListingLogo name={website.name} logoUrl={website.logoUrl} />
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-semibold">
                       <Link href={`/listing/${website.slug}`} className="hover:text-pine">
@@ -68,9 +68,9 @@ export default async function ProfilePage({
               </div>
               {website.shortDescription ? <p className="mt-4 text-sm leading-6 text-stone-600">{website.shortDescription}</p> : null}
               <div className="mt-4 flex items-center justify-between gap-3">
-                <a href={toolPath(website.websiteUrl) ?? website.websiteUrl} className="min-w-0 truncate text-xs font-medium text-pine hover:underline">
+                <Link href={`/listing/${website.slug}`} className="min-w-0 truncate text-xs font-medium text-pine hover:underline">
                   {domainFromUrl(website.websiteUrl)}
-                </a>
+                </Link>
                 <Link href={`/profile/${website.id}/edit`} className={`${buttonSecondaryClass} shrink-0`}>
                   Edit
                 </Link>

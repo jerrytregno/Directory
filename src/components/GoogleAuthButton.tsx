@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { initializeApp, getApps } from "firebase/app";
 import { GoogleAuthProvider, getAuth, signInWithPopup } from "firebase/auth";
 import { completeGoogleLogin } from "@/lib/actions/auth";
@@ -22,6 +22,11 @@ function googleMessage(code: string) {
 export function GoogleAuthButton({ config, nextPath }: { config: FirebaseWebConfig; nextPath: string }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setReady(true);
+  }, []);
 
   async function signInWithGoogle() {
     setError("");
@@ -53,10 +58,14 @@ export function GoogleAuthButton({ config, nextPath }: { config: FirebaseWebConf
     }
   }
 
+  if (!ready) {
+    return <div className="h-[4.75rem]" aria-hidden="true" />;
+  }
+
   return (
     <div className="space-y-4">
       {error ? <Notice tone="error">{error}</Notice> : null}
-      <button type="button" className={`${buttonSecondaryClass} w-full gap-3`} disabled={pending} onClick={signInWithGoogle}>
+      <button type="button" className={`${buttonSecondaryClass} w-full gap-3`} disabled={pending} onClick={signInWithGoogle} suppressHydrationWarning>
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
           <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z" />
           <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.02-3.7H.96v2.33A9 9 0 0 0 9 18Z" />

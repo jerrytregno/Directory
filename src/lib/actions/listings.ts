@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth";
 import { withUserFirestore } from "@/lib/request-db";
 import { buildListingWrite, createUniqueSlug, findDuplicateWebsite, readListingForm, resolveGallery, resolveLogo } from "@/lib/listing-data";
 import { deleteListing, getListing, insertListing, isPermissionDenied, updateListing } from "@/lib/store";
+import { forgetLaunch, getLiveLaunch, rememberLaunch } from "@/lib/live-launches";
 import { deleteLogo, saveRemoteLogo } from "@/lib/uploads";
 import type { ActionState } from "@/lib/types";
 import { formString, isUniqueConflict } from "@/lib/utils";
@@ -53,6 +54,9 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
       const remote = await saveRemoteLogo(formString(formData, "scrapedLogoUrl"));
       if (remote.url) logo.url = remote.url;
     }
+    if (!logo.url) {
+      return { ok: false as const, state: { fieldErrors: { logo: "Add a business logo." } } satisfies ActionState };
+    }
     const gallery = await resolveGallery(formData, []);
     if (gallery.error) {
       await deleteLogo(logo.url);
@@ -60,14 +64,26 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
     }
 
     try {
+      const slug = await createUniqueSlug(db, parsed.data.name);
       await insertListing(db, {
         ...built.data,
-        slug: await createUniqueSlug(db, parsed.data.name),
+        slug,
         userId: session.id,
         logoUrl: logo.url,
         gallery: gallery.urls,
         status: "pending",
         featured: false,
+      });
+      rememberLaunch({
+        slug,
+        name: built.data.name,
+        slogan: built.data.tagline || built.data.shortDescription,
+        logo: logo.url || "",
+        url: built.data.websiteUrl,
+        domain: built.data.websiteKey,
+        tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+        pricing: built.data.pricingModel,
+        createdAt: new Date().toISOString(),
       });
     } catch (error) {
       await deleteLogo(logo.url);
@@ -82,7 +98,8 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
 
   if (!result.ok) return result.state;
   refresh();
-  redirect("/submit?submitted=1");
+  const next = formString(formData, "returnTo");
+  redirect(next === "/admin/submit" ? "/admin/submit?submitted=1" : "/submit?submitted=1");
 }
 
 export async function updateOwnListing(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -108,6 +125,7 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
 
     const logo = await resolveLogo(formData, existing.logoUrl);
     if (logo.error) return { ok: false as const, state: { fieldErrors: { logo: logo.error } } satisfies ActionState };
+    if (!logo.url) return { ok: false as const, state: { fieldErrors: { logo: "Add a business logo." } } satisfies ActionState };
     const gallery = await resolveGallery(formData, existing.gallery);
     if (gallery.error) return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
 
@@ -119,6 +137,17 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
         status: "pending",
         featured: false,
         rejectionNote: "",
+      });
+      rememberLaunch({
+        slug: existing.slug,
+        name: built.data.name,
+        slogan: built.data.tagline || built.data.shortDescription,
+        logo: logo.url || "",
+        url: built.data.websiteUrl,
+        domain: built.data.websiteKey,
+        tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+        pricing: built.data.pricingModel,
+        createdAt: getLiveLaunch(existing.slug)?.createdAt || existing.createdAt.toISOString(),
       });
     } catch (error) {
       const state = saveError(error);
@@ -152,6 +181,7 @@ export async function deleteOwnListing(formData: FormData) {
 
   await deleteLogo(listing.logoUrl);
   await Promise.all(listing.gallery.map((url) => deleteLogo(url)));
+  forgetLaunch(listing.slug);
   refresh();
   redirect("/submit?deleted=1");
 }

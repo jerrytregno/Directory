@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 
 const directory = [
-  { href: "/categories", label: "Categories" },
   { href: "/submit", label: "Submit a listing" },
-  { href: "/guest-posts", label: "Guest posts" },
-  { href: "/write-for-us", label: "Write for us" },
-  { href: "/advertise", label: "Advertise With Us" },
+  { href: "/articles", label: "Article" },
+];
+
+const ownerDirectory = [
+  { href: "/admin/submit", label: "Submit a listing" },
+  { href: "/articles", label: "Article" },
 ];
 
 const account = [
@@ -15,9 +17,10 @@ const account = [
   { href: "/forgot-password", label: "Reset password" },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({ owner = false }: { owner?: boolean }) {
+  const links = owner ? ownerDirectory : directory;
   return (
-    <footer className="mt-auto border-t border-line/80 bg-[#f3ebe1]">
+    <footer className="mt-auto border-t border-line bg-white">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo />
@@ -28,7 +31,7 @@ export function SiteFooter() {
         <div>
           <h2 className="text-sm font-semibold tracking-normal">Directory</h2>
           <ul className="mt-3 space-y-2">
-            {directory.map((link) => (
+            {links.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="text-sm text-muted hover:text-ink">
                   {link.label}

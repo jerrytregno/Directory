@@ -120,6 +120,12 @@ export async function POST(request: Request) {
       industry: guessIndustry(`${description}\n${site.sourceText}`, profile?.industry || site.industry),
       region: profile?.region || site.region,
       products,
+      features: site.headings
+        .split("\n")
+        .map((item) => item.trim())
+        .filter((item) => item.length > 3)
+        .slice(0, 12)
+        .join("\n"),
       benefits: withoutMoney(profile?.benefits || ""),
       tags: profile?.tags || "",
       category: profile?.category || "",

@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { ListingLogo } from "@/components/ListingLogo";
 import type { ListingCardData } from "@/lib/queries";
-import { domainFromUrl, toolPath, websiteLogoUrl } from "@/lib/utils";
+import { domainFromUrl } from "@/lib/utils";
 
 export function ListingCard({ listing }: { listing: ListingCardData }) {
   const domain = domainFromUrl(listing.websiteUrl);
-  const websiteHref = toolPath(listing.websiteUrl) ?? listing.websiteUrl;
   return (
     <article className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-pine/40">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <ListingLogo name={listing.name} logoUrl={websiteLogoUrl(listing.websiteUrl)} />
+          <ListingLogo name={listing.name} logoUrl={listing.logoUrl} />
           <div className="min-w-0">
             <h3 className="truncate text-base font-semibold text-ink">
               <Link href={`/listing/${listing.slug}`} className="hover:text-pine">
@@ -24,10 +23,10 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
         </div>
         <span className="shrink-0 rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-pine">Free</span>
       </div>
-      <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-stone-600">{listing.shortDescription}</p>
-      <a href={websiteHref} className="mt-4 truncate text-xs font-medium text-pine hover:underline">
+      <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-stone-600">{listing.tagline || listing.shortDescription}</p>
+      <Link href={`/listing/${listing.slug}`} className="mt-4 truncate text-xs font-medium text-pine hover:underline">
         {domain}
-      </a>
+      </Link>
     </article>
   );
 }

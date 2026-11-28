@@ -260,7 +260,8 @@ export async function scrapeWebsite(raw: string): Promise<ScrapedSite> {
   const twitter = absolute(firstMatch(html, /href=["'](https?:\/\/(?:www\.)?(?:twitter\.com|x\.com)\/[^"'#?\s]+)["']/i), url);
   const linkedin = absolute(firstMatch(html, /href=["'](https?:\/\/(?:www\.)?linkedin\.com\/[^"'#?\s]+)["']/i), url);
   const contactEmail = firstMatch(html, /href=["']mailto:([^"'?\s]+)["']/i).slice(0, 120);
-  const logo = absolute(siteIcon(html) || new URL("/favicon.ico", url).toString(), url);
+  const icon = siteIcon(html);
+  const logo = icon ? absolute(icon, url) : "";
   const facts = collectFacts(html);
   const extra = await Promise.all(
     relatedPages(html, url).map(async (page) => {
@@ -307,6 +308,33 @@ export async function scrapeWebsite(raw: string): Promise<ScrapedSite> {
     headings: headings(html).join("\n"),
     sourceText,
   };
+}
+
+export type ScrapedProfile = {
+  description: string;
+  products: string;
+  features: string;
+};
+
+const profileCache = new Map<string, ScrapedProfile>();
+const SKIP_HEADING = /^(home|menu|login|log in|sign in|sign up|signup|get started|contact|about|blog|news|pricing|features|products|resources|company|careers|privacy|terms)$/i;
+
+export async function scrapeProfileDetails(raw: string): Promise<ScrapedProfile> {
+  const key = raw.trim().toLowerCase();
+  const cached = profileCache.get(key);
+  if (cached) return cached;
+  const site = await scrapeWebsite(raw);
+  const features = site.headings
+    .split("\n")
+    .map((item) => item.trim())
+    .filter((item) => item.length > 3 && !SKIP_HEADING.test(item));
+  const profile = {
+    description: site.description || site.slogan,
+    products: site.products,
+    features: features.join("\n"),
+  };
+  profileCache.set(key, profile);
+  return profile;
 }
 
 export async function downloadPublicImage(raw: string) {

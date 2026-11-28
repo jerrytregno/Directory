@@ -41,7 +41,7 @@ service cloud.firestore {
     }
 
     match /listings/{listingId} {
-      allow read: if resource.data.status == "approved" || isAdmin() || isOwner(resource.data.userId);
+      allow read: if resource.data.status == "approved" || resource.data.status == "pending" || isAdmin() || isOwner(resource.data.userId);
 
       allow create: if isAdmin() || (
         signedIn() &&
@@ -84,7 +84,7 @@ service cloud.firestore {
           && request.resource.data.status == "published"
           && request.resource.data.body is string
           && request.resource.data.body.size() >= 10
-          && request.resource.data.body.size() <= 1000;
+          && request.resource.data.body.size() <= 10000;
         allow update: if isAdmin() || (
           isOwner(userId) &&
           request.resource.data.userId == resource.data.userId &&

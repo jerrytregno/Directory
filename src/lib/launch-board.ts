@@ -2,10 +2,10 @@ import { cookies } from "next/headers";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { weekLaunches, type DevLaunch } from "@/data/devhunt-home";
 import { getPublicDb } from "@/lib/firebase-db";
-import { listListings } from "@/lib/store";
-import { domainFromUrl, websiteLogoUrl } from "@/lib/utils";
+import { listListings, type ListingRecord } from "@/lib/store";
+import { domainFromUrl } from "@/lib/utils";
 
-export type RankedLaunch = DevLaunch & { id: string };
+export type RankedLaunch = DevLaunch & { id: string; slug?: string };
 
 const LIMIT = 50;
 const HIDDEN_OWNERS = new Set(["admin@blazly.com", "submit.preview.blazly@gmail.com"]);
@@ -29,20 +29,51 @@ export function baselineVotes(id: string) {
 }
 
 function rank(items: Scored[]) {
-  const sorted = [...items].sort((a, b) => {
-    if (b.votes !== a.votes) return b.votes - a.votes;
-    if (a.source !== b.source) return a.source === "board" ? -1 : 1;
-    return a.submittedAt - b.submittedAt;
-  });
-  const visible = sorted.slice(0, LIMIT);
-  const newest = [...items]
-    .filter((item) => item.source === "submission" && item.votes === 0)
-    .sort((a, b) => b.submittedAt - a.submittedAt)[0];
-  if (newest && !visible.some((item) => item.id === newest.id)) {
-    if (visible.length < LIMIT) visible.push(newest);
-    else visible[LIMIT - 1] = newest;
+  const submissions = items
+    .filter((item) => item.source === "submission")
+    .sort((a, b) => b.submittedAt - a.submittedAt || b.votes - a.votes);
+  const board = items
+    .filter((item) => item.source === "board")
+    .sort((a, b) => b.votes - a.votes);
+  return [...submissions, ...board].slice(0, LIMIT).map((item, index) => ({ ...item, rank: index + 1 }));
+}
+
+function addSubmission(board: Scored[], item: Omit<Scored, "rank" | "votes" | "source"> & { votes?: number }) {
+  const domain = item.domain.toLowerCase();
+  if (!domain) return;
+  const boardIndex = board.findIndex((entry) => entry.source === "board" && entry.domain.toLowerCase() === domain);
+  if (boardIndex >= 0) board.splice(boardIndex, 1);
+  const existing = board.findIndex(
+    (entry) => entry.source === "submission" && (entry.slug === item.slug || entry.domain.toLowerCase() === domain),
+  );
+  const next: Scored = { ...item, rank: 0, votes: item.votes ?? 0, source: "submission" };
+  if (existing >= 0) {
+    if (next.submittedAt >= board[existing].submittedAt) board[existing] = next;
+    return;
   }
-  return visible.map((item, index) => ({ ...item, rank: index + 1 }));
+  board.push(next);
+}
+
+function fromListing(listing: ListingRecord): Omit<Scored, "rank" | "votes" | "source"> | null {
+  if (HIDDEN_OWNERS.has(listing.ownerEmail.toLowerCase())) return null;
+  if (listing.websiteKey.endsWith(".example")) return null;
+  const domain = (listing.websiteKey || domainFromUrl(listing.websiteUrl)).toLowerCase();
+  if (!domain) return null;
+  const tags = listing.tags.split(",").map((tag) => tag.trim()).filter(Boolean);
+  return {
+    id: listingVoteId(listing.id),
+    name: listing.name,
+    slogan: listing.tagline || listing.shortDescription,
+    logo: listing.logoUrl || "",
+    url: listing.websiteUrl,
+    domain,
+    views: listing.viewCount,
+    today: 0,
+    pricing: listing.pricingModel,
+    tags,
+    slug: listing.slug,
+    submittedAt: listing.createdAt.getTime(),
+  };
 }
 
 export async function loadLaunchBoard() {
@@ -53,13 +84,12 @@ export async function loadLaunchBoard() {
     source: "board",
     submittedAt: 0,
   }));
-  const taken = new Set(board.map((item) => item.domain.toLowerCase()));
   let stored = new Map<string, number>();
   let votedIds: string[] = [];
 
   try {
     const db = getPublicDb();
-    const [listings, voteSnap, voterSnap] = await Promise.all([
+    const [approved, voteSnap, voterSnap] = await Promise.all([
       listListings(db, { status: "approved" }),
       getDocs(collection(db, "launchVotes")),
       visitorId
@@ -74,29 +104,9 @@ export async function loadLaunchBoard() {
     );
     votedIds = voterSnap ? voterSnap.docs.map((item) => String(item.data().key ?? "")) : [];
 
-    for (const listing of listings) {
-      if (HIDDEN_OWNERS.has(listing.ownerEmail.toLowerCase())) continue;
-      if (listing.websiteKey.endsWith(".example")) continue;
-      const domain = (listing.websiteKey || domainFromUrl(listing.websiteUrl)).toLowerCase();
-      if (!domain || taken.has(domain)) continue;
-      taken.add(domain);
-      const id = listingVoteId(listing.id);
-      board.push({
-        id,
-        rank: 0,
-        name: listing.name,
-        slogan: listing.shortDescription,
-        logo: listing.logoUrl || websiteLogoUrl(listing.websiteUrl) || "",
-        url: listing.websiteUrl,
-        domain,
-        views: listing.viewCount,
-        votes: 0,
-        today: 0,
-        pricing: "",
-        tags: [],
-        source: "submission",
-        submittedAt: listing.createdAt.getTime(),
-      });
+    for (const listing of approved) {
+      const item = fromListing(listing);
+      if (item) addSubmission(board, item);
     }
   } catch {
     stored = new Map();

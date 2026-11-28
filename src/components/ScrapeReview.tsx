@@ -15,6 +15,7 @@ export const SCRAPE_DRAFT_KEY = "blazly-scrape-draft";
 export type ScrapeDraft = {
   name: string;
   websiteUrl: string;
+  tagline: string;
   shortDescription: string;
   fullDescription: string;
   githubUrl: string;
@@ -27,6 +28,7 @@ export type ScrapeDraft = {
   industry: string;
   region: string;
   products: string;
+  features: string;
   benefits: string;
   tags: string;
   category: string;
@@ -35,6 +37,7 @@ export type ScrapeDraft = {
 const emptyDraft: ScrapeDraft = {
   name: "",
   websiteUrl: "",
+  tagline: "",
   shortDescription: "",
   fullDescription: "",
   githubUrl: "",
@@ -47,6 +50,7 @@ const emptyDraft: ScrapeDraft = {
   industry: "",
   region: "",
   products: "",
+  features: "",
   benefits: "",
   tags: "",
   category: "",
@@ -109,6 +113,7 @@ export function ScrapeReview() {
     <form
       action={formAction}
       className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-8"
+      spellCheck={false}
       onSubmit={() => sessionStorage.removeItem(SCRAPE_DRAFT_KEY)}
     >
       {state.error ? <Notice tone="error">{state.error}</Notice> : null}
@@ -122,12 +127,13 @@ export function ScrapeReview() {
       <input type="hidden" name="scrapedLogoUrl" value={draft.logoUrl} />
       <input type="hidden" name="pricingModel" value="" />
       <input type="hidden" name="pricingDetails" value="" />
-      <input type="hidden" name="features" value="" />
-      <input type="hidden" name="productHuntUrl" value="" />
       {editing ? null : (
         <>
+          <input type="hidden" name="features" value={draft.features} />
+          <input type="hidden" name="productHuntUrl" value="" />
           <input type="hidden" name="name" value={draft.name} />
           <input type="hidden" name="websiteUrl" value={draft.websiteUrl} />
+          <input type="hidden" name="tagline" value={draft.tagline} />
           <input type="hidden" name="shortDescription" value={draft.shortDescription} />
           <input type="hidden" name="fullDescription" value={draft.fullDescription} />
           <input type="hidden" name="businessType" value={draft.businessType} />
@@ -163,7 +169,7 @@ export function ScrapeReview() {
               <input id="websiteUrl" name="websiteUrl" type="url" required value={draft.websiteUrl} onChange={(event) => update("websiteUrl", event.target.value)} className={inputClass} />
             </Field>
             <Field label="Business type" htmlFor="businessType" error={state.fieldErrors?.businessType}>
-              <input id="businessType" name="businessType" maxLength={40} value={draft.businessType} onChange={(event) => update("businessType", event.target.value)} className={inputClass} />
+              <input id="businessType" name="businessType" required minLength={2} maxLength={40} value={draft.businessType} onChange={(event) => update("businessType", event.target.value)} className={inputClass} />
             </Field>
             <Field label="Industry" htmlFor="industry" error={state.fieldErrors?.industry}>
               <select id="industry" name="industry" value={draft.industry} onChange={(event) => update("industry", event.target.value)} className={inputClass}>
@@ -175,37 +181,43 @@ export function ScrapeReview() {
                 ))}
               </select>
             </Field>
-            <Field label="Region" htmlFor="region" error={state.fieldErrors?.region}>
+            <Field label="Region (optional)" htmlFor="region" error={state.fieldErrors?.region} hint="Leave this blank if it does not apply.">
               <input id="region" name="region" maxLength={80} value={draft.region} onChange={(event) => update("region", event.target.value)} className={inputClass} />
             </Field>
             <Field label="Category" htmlFor="categoryId" error={state.fieldErrors?.categoryId}>
-              <input id="categoryId" name="categoryId" value={draft.category} onChange={(event) => update("category", event.target.value)} className={inputClass} />
+              <input id="categoryId" name="categoryId" required minLength={2} maxLength={80} value={draft.category} onChange={(event) => update("category", event.target.value)} className={inputClass} />
             </Field>
             <Field label="Contact email" htmlFor="contactEmail" error={state.fieldErrors?.contactEmail}>
               <input id="contactEmail" name="contactEmail" type="email" value={draft.contactEmail} onChange={(event) => update("contactEmail", event.target.value)} className={inputClass} />
             </Field>
             <Field label="Tags" htmlFor="tags" error={state.fieldErrors?.tags} hint="Separate keywords with commas.">
-              <input id="tags" name="tags" maxLength={200} value={draft.tags} onChange={(event) => update("tags", event.target.value)} className={inputClass} />
+              <input id="tags" name="tags" required minLength={2} maxLength={200} value={draft.tags} onChange={(event) => update("tags", event.target.value)} className={inputClass} />
             </Field>
           </div>
-          <Field label="Short description" htmlFor="shortDescription" error={state.fieldErrors?.shortDescription} hint="20 to 180 characters. This appears on listing cards.">
-            <textarea id="shortDescription" name="shortDescription" required minLength={20} maxLength={180} rows={3} value={draft.shortDescription} onChange={(event) => update("shortDescription", event.target.value)} className={inputClass} />
+          <Field label="Tagline" htmlFor="tagline" error={state.fieldErrors?.tagline} hint="One line that says what the product does.">
+            <input id="tagline" name="tagline" required minLength={2} maxLength={140} value={draft.tagline} onChange={(event) => update("tagline", event.target.value)} className={inputClass} />
           </Field>
-          <Field label="Business description" htmlFor="fullDescription" error={state.fieldErrors?.fullDescription}>
-            <textarea id="fullDescription" name="fullDescription" maxLength={5000} rows={6} value={draft.fullDescription} onChange={(event) => update("fullDescription", event.target.value)} className={inputClass} />
+          <Field label="Short description" htmlFor="shortDescription" error={state.fieldErrors?.shortDescription} hint="20 to 60 words.">
+            <textarea id="shortDescription" name="shortDescription" required rows={6} value={draft.shortDescription} onChange={(event) => update("shortDescription", event.target.value)} className={inputClass} />
           </Field>
-          <Field label="Products" htmlFor="products" error={state.fieldErrors?.products} hint="One product or service on each line.">
-            <textarea id="products" name="products" maxLength={2000} rows={5} value={draft.products} onChange={(event) => update("products", event.target.value)} className={inputClass} />
+          <Field label="Full description" htmlFor="fullDescription" error={state.fieldErrors?.fullDescription} hint="100 to 500 words.">
+            <textarea id="fullDescription" name="fullDescription" required rows={8} value={draft.fullDescription} onChange={(event) => update("fullDescription", event.target.value)} className={inputClass} />
           </Field>
-          <Field label="Benefits" htmlFor="benefits" error={state.fieldErrors?.benefits} hint="One benefit on each line.">
+          <Field label="Products or services" htmlFor="products" error={state.fieldErrors?.products} hint="Put one product or service on each line.">
+            <textarea id="products" name="products" required minLength={2} maxLength={2000} rows={4} value={draft.products} onChange={(event) => update("products", event.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Features" htmlFor="features" error={state.fieldErrors?.features} hint="Put one feature on each line.">
+            <textarea id="features" name="features" required minLength={2} maxLength={2000} rows={4} value={draft.features} onChange={(event) => update("features", event.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Benefits (optional)" htmlFor="benefits" error={state.fieldErrors?.benefits} hint="Put one benefit on each line. Leave this blank if you don't have any.">
             <textarea id="benefits" name="benefits" maxLength={2000} rows={4} value={draft.benefits} onChange={(event) => update("benefits", event.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Product Hunt URL (optional)" htmlFor="productHuntUrl" error={state.fieldErrors?.productHuntUrl} hint="Leave this blank if the product is not on Product Hunt.">
+            <input id="productHuntUrl" name="productHuntUrl" type="url" placeholder="https://" className={inputClass} />
           </Field>
           <div className="grid gap-5 md:grid-cols-2">
             <Field label="GitHub repo URL" htmlFor="githubUrl" error={state.fieldErrors?.githubUrl}>
               <input id="githubUrl" name="githubUrl" type="url" value={draft.githubUrl} onChange={(event) => update("githubUrl", event.target.value)} className={inputClass} />
-            </Field>
-            <Field label="Demo video URL" htmlFor="demoVideoUrl" error={state.fieldErrors?.demoVideoUrl}>
-              <input id="demoVideoUrl" name="demoVideoUrl" type="url" value={draft.demoVideoUrl} onChange={(event) => update("demoVideoUrl", event.target.value)} className={inputClass} />
             </Field>
             <Field label="Twitter / X URL" htmlFor="twitterUrl" error={state.fieldErrors?.twitterUrl}>
               <input id="twitterUrl" name="twitterUrl" type="url" value={draft.twitterUrl} onChange={(event) => update("twitterUrl", event.target.value)} className={inputClass} />
@@ -214,6 +226,9 @@ export function ScrapeReview() {
               <input id="linkedinUrl" name="linkedinUrl" type="url" value={draft.linkedinUrl} onChange={(event) => update("linkedinUrl", event.target.value)} className={inputClass} />
             </Field>
           </div>
+          <Field label="Demo video (optional)" htmlFor="demoVideoUrl" error={state.fieldErrors?.demoVideoUrl} hint="YouTube, Vimeo, or a direct link. Leave blank if you don't have one.">
+            <input id="demoVideoUrl" name="demoVideoUrl" type="url" value={draft.demoVideoUrl} onChange={(event) => update("demoVideoUrl", event.target.value)} className={inputClass} />
+          </Field>
         </div>
       ) : (
         <div className="space-y-6">

@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { submitClaim, submitReport, submitReview, toggleBookmark } from "@/lib/actions/community";
-import { Field } from "@/components/Field";
 import { Notice } from "@/components/Notice";
-import { buttonClass, buttonSecondaryClass, inputClass } from "@/lib/styles";
+import { buttonSecondaryClass, inputClass } from "@/lib/styles";
 import { initialActionState } from "@/lib/types";
 
 export function TrackView({ slug }: { slug: string }) {
@@ -52,49 +51,99 @@ export function ShareButton({ slug, name }: { slug: string; name: string }) {
   );
 }
 
+function PurpleStars({ value }: { value: number }) {
+  const filled = Math.round(value);
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <svg key={star} viewBox="0 0 20 20" className={`h-5 w-5 ${star <= filled ? "fill-[#7c5cff]" : "fill-[#d9d9de]"}`}>
+          <path d="M10 1.6 12.5 7l5.9.6-4.5 3.9 1.4 5.8L10 14.6 4.7 17.3l1.4-5.8L1.6 7.6 7.5 7 10 1.6Z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 export function ReviewPanel({
   listingId,
   slug,
-  signedIn,
-  canReview,
+  name,
+  authorName = "",
+  average = 0,
+  reviewCount = 0,
   existing,
 }: {
   listingId: string;
   slug: string;
-  signedIn: boolean;
-  canReview: boolean;
+  name: string;
+  authorName?: string;
+  average?: number;
+  reviewCount?: number;
   existing?: { rating: number; body: string } | null;
 }) {
   const [state, action, pending] = useActionState(submitReview, initialActionState);
-  if (!signedIn) {
-    return <p className="text-sm text-muted">Log in to rate this listing. Each account can leave one review.</p>;
-  }
-  if (!canReview) return null;
+  const [score, setScore] = useState(existing?.rating ?? 0);
+  const [text, setText] = useState(existing?.body ?? "");
+  const shown = reviewCount > 0 ? average : 0;
+  const pointLabel = shown === 1 ? "point" : "points";
+  const initial = authorName.trim().charAt(0).toUpperCase() || "U";
+
   return (
-    <form action={action} className="mt-4 space-y-4">
-      <input type="hidden" name="listingId" value={listingId} />
-      <input type="hidden" name="slug" value={slug} />
-      {state.error ? <Notice tone="error">{state.error}</Notice> : null}
-      {state.success ? <Notice tone="success">{state.success}</Notice> : null}
-      <Field label={existing ? "Update your rating" : "Your rating"} htmlFor="rating" error={state.fieldErrors?.rating}>
-        <select id="rating" name="rating" required defaultValue={existing?.rating ?? ""} className={inputClass}>
-          <option value="" disabled>
-            Select stars
-          </option>
-          {[5, 4, 3, 2, 1].map((score) => (
-            <option key={score} value={score}>
-              {score} star{score === 1 ? "" : "s"}
-            </option>
+    <div>
+      <div className="flex items-center gap-3 border-b border-[#ececec] pb-4">
+        <PurpleStars value={shown} />
+        <p className="text-sm text-[#3a3a3a]">
+          {shown} {pointLabel} out of 5
+        </p>
+      </div>
+
+      <form action={action} className="mt-6">
+        <input type="hidden" name="listingId" value={listingId} />
+        <input type="hidden" name="slug" value={slug} />
+        <input type="hidden" name="rating" value={score || ""} />
+        <h3 className="text-lg font-semibold text-ink">Would you recommend {name}? Leave a comment</h3>
+        <div className="mt-3 flex gap-1" role="radiogroup" aria-label="Your rating">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <button
+              key={star}
+              type="button"
+              aria-label={`${star} star${star === 1 ? "" : "s"}`}
+              aria-pressed={score === star}
+              onClick={() => setScore(star)}
+              className="p-0.5"
+            >
+              <svg viewBox="0 0 20 20" className={`h-6 w-6 ${star <= score ? "fill-[#7c5cff]" : "fill-[#d5d5da]"}`}>
+                <path d="M10 1.6 12.5 7l5.9.6-4.5 3.9 1.4 5.8L10 14.6 4.7 17.3l1.4-5.8L1.6 7.6 7.5 7 10 1.6Z" />
+              </svg>
+            </button>
           ))}
-        </select>
-      </Field>
-      <Field label="Review" htmlFor="body" error={state.fieldErrors?.body}>
-        <textarea id="body" name="body" required minLength={10} maxLength={1000} rows={4} defaultValue={existing?.body} className={inputClass} />
-      </Field>
-      <button className={buttonClass} disabled={pending}>
-        {pending ? "Saving..." : existing ? "Update review" : "Publish review"}
-      </button>
-    </form>
+        </div>
+        {state.fieldErrors?.rating ? <p className="mt-2 text-sm text-rose">{state.fieldErrors.rating}</p> : null}
+        {state.error ? <div className="mt-3"><Notice tone="error">{state.error}</Notice></div> : null}
+        {state.success ? <div className="mt-3"><Notice tone="success">{state.success}</Notice></div> : null}
+        <div className="mt-4 flex items-start gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#efeaff] text-sm font-semibold text-[#6d4aff]">{initial}</span>
+          <div className="relative min-w-0 flex-1">
+            <textarea
+              name="body"
+              required
+              minLength={10}
+              maxLength={10000}
+              rows={5}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder="What do you think?"
+              className="w-full resize-y rounded-md border border-[#e4e4e7] bg-white px-3 py-3 pr-16 text-sm text-ink outline-none placeholder:text-[#b0b0b6] focus:border-[#7c5cff]"
+            />
+            <span className="pointer-events-none absolute bottom-2 right-3 text-xs text-[#a3a3aa]">{text.length}/10000</span>
+          </div>
+        </div>
+        {state.fieldErrors?.body ? <p className="mt-2 text-sm text-rose">{state.fieldErrors.body}</p> : null}
+        <button type="submit" disabled={pending || score < 1} className="mt-4 rounded-md bg-[#6d4aff] px-5 py-2 text-sm font-semibold text-white hover:bg-[#5b3df0] disabled:opacity-60">
+          {pending ? "Posting..." : "Post"}
+        </button>
+      </form>
+    </div>
   );
 }
 

@@ -17,6 +17,7 @@ import {
   upsertCategory,
 } from "@/lib/store";
 import { deleteLogo } from "@/lib/uploads";
+import { forgetLaunch } from "@/lib/live-launches";
 import type { ActionState } from "@/lib/types";
 import { formString, isUniqueConflict, safeNextPath, slugify } from "@/lib/utils";
 import { categorySchema } from "@/lib/validators";
@@ -71,6 +72,7 @@ export async function rejectListing(formData: FormData) {
     return existing;
   });
   if (!listing) redirect("/admin?error=Listing%20not%20found");
+  forgetLaunch(listing.slug);
   refresh();
   goBack(formData, "/admin");
 }
@@ -95,6 +97,7 @@ export async function adminDeleteListing(formData: FormData) {
   if (!listing) redirect("/admin?error=Listing%20not%20found");
   await deleteLogo(listing.logoUrl);
   await Promise.all(listing.gallery.map((url) => deleteLogo(url)));
+  forgetLaunch(listing.slug);
   refresh();
   goBack(formData, "/admin", "deleted");
 }
