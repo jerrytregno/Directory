@@ -27,7 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className={sans.variable}>
-      <body className="flex min-h-screen flex-col antialiased">
+      <body className="flex min-h-screen flex-col overflow-x-hidden antialiased">
         <SiteHeader user={session ? { name: session.name, email: session.email, role: session.role } : null} />
         <SignInPrompt config={getFirebaseConfig()} signedIn={Boolean(session)} />
         <main className="flex flex-1 flex-col">{children}</main>

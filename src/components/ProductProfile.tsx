@@ -171,7 +171,7 @@ function ProductTabs({ sections }: { sections: { id: string; label: string }[] }
 
   return (
     <div className="border-b border-line">
-      <div className="-mb-px flex gap-8 overflow-x-auto text-[15px] font-medium">
+      <div className="-mb-px flex gap-6 overflow-x-auto text-[15px] font-medium [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sections.map((section) => {
           const selected = active === section.id;
           return (

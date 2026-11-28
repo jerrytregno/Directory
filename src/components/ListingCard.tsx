@@ -26,7 +26,7 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
       <p className="mt-3 line-clamp-2 text-sm leading-5 text-muted">
         {(listing.tagline || listing.shortDescription).replace(/\s+/g, " ")}
       </p>
-      <Link href={`/listing/${listing.slug}`} className="mt-4 truncate text-xs font-medium text-pine hover:underline">
+      <Link href={`/listing/${listing.slug}`} className="mt-auto pt-4 truncate text-xs font-medium text-pine hover:underline">
         {domain}
       </Link>
     </article>

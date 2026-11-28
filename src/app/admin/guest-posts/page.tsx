@@ -71,7 +71,7 @@ export default async function AdminGuestPostsPage({
             <p className="mt-1 text-sm text-muted">
               {post.authorName} · {post.authorEmail} · {post.category || "No topic"} · Updated {formatDate(post.updatedAt)}
             </p>
-            <p className="mt-2 text-sm leading-6 text-stone-600">{post.shortDescription}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{post.shortDescription}</p>
             {post.scheduledAt ? <p className="mt-2 text-sm text-muted">Scheduled for {formatDate(post.scheduledAt)}.</p> : null}
             <Link href={`/admin/guest-posts/${post.id}`} className="mt-4 inline-flex text-sm font-semibold text-pine hover:underline">
               Review article

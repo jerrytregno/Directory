@@ -38,7 +38,7 @@ export default async function AdminReviewsPage({
           {reports.map((report) => (
             <li key={report.id} className="rounded-2xl border border-line bg-white p-4 text-sm">
               <p className="font-semibold">Listing {report.listingId}</p>
-              <p className="mt-1 text-stone-700">{report.reason}</p>
+              <p className="mt-1 text-muted">{report.reason}</p>
               <p className="mt-2 text-muted">{formatDate(report.createdAt)}</p>
             </li>
           ))}
@@ -59,7 +59,7 @@ export default async function AdminReviewsPage({
                 <button className={buttonSecondaryClass}>{review.status === "hidden" ? "Publish" : "Hide"}</button>
               </form>
             </div>
-            <p className="mt-2 text-sm leading-6 text-stone-700">{review.body}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{review.body}</p>
           </li>
         ))}
       </ul>

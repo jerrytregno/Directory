@@ -95,7 +95,7 @@ export default async function AdminAdvertisingDetailPage({
             <dd className="mt-1 font-medium">{formatDate(request.createdAt)}</dd>
           </div>
         </dl>
-        <p className="mt-4 text-sm leading-6 text-stone-700">{request.description}</p>
+        <p className="mt-4 text-sm leading-6 text-muted">{request.description}</p>
         {request.additionalRequirements ? <p className="mt-3 text-sm leading-6 text-muted">{request.additionalRequirements}</p> : null}
         <p className="mt-3 text-sm text-muted">{request.advertisingTypes.map(adTypeLabel).join(", ")}</p>
         {request.guestPostRef ? <p className="mt-2 text-sm text-muted">Article reference: {request.guestPostRef}</p> : null}
@@ -197,7 +197,7 @@ export default async function AdminAdvertisingDetailPage({
                 <input type="checkbox" name="active" defaultChecked={campaign.active} className="h-4 w-4 accent-pine" />
                 Campaign is active
               </label>
-              <div className="rounded-xl bg-[#f3ebe1] px-4 py-3 text-sm">
+              <div className="rounded-xl border border-line bg-sand px-4 py-3 text-sm">
                 <p>
                   {campaign.impressions} impressions · {campaign.clicks} clicks · {rate === null ? "CTR —" : `${rate.toFixed(1)}% CTR`}
                 </p>

@@ -40,7 +40,7 @@ export default async function AdminClaimsPage({
               </div>
               <p className="text-sm font-semibold capitalize text-ink">{claim.status}</p>
             </div>
-            <p className="mt-3 text-sm leading-6 text-stone-700">{claim.message}</p>
+            <p className="mt-3 text-sm leading-6 text-muted">{claim.message}</p>
             <p className="mt-2 text-xs text-muted">
               Listing <Link className="text-pine hover:underline" href={`/listing/${claim.listingId}`}>{claim.listingId}</Link> · {formatDate(claim.createdAt)}
             </p>

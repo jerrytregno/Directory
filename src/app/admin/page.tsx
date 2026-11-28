@@ -71,7 +71,7 @@ export default async function AdminPage({
                 </a>
               </p>
             ) : null}
-            <p className="mt-2 text-sm leading-6 text-stone-600">{listing.shortDescription}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{listing.shortDescription}</p>
             <div className="mt-4">
               <ReviewActions
                 id={listing.id}

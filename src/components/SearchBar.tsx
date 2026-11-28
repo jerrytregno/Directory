@@ -62,7 +62,7 @@ export function SearchBar({
           }}
           onFocus={() => setOpen(true)}
           className={`h-12 w-full bg-transparent text-sm outline-none ${
-            tone === "dark" ? "text-white placeholder:text-white/45" : "text-ink placeholder:text-stone-400"
+            tone === "dark" ? "text-white placeholder:text-white/45" : "text-ink placeholder:text-slate-400"
           }`}
         />
         <button type="submit" className="h-11 shrink-0 rounded-xl bg-pine px-5 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(99,91,255,0.22)] transition hover:bg-pine-dark">

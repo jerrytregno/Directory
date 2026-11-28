@@ -24,12 +24,12 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
     >
       <div className="flex items-center justify-between gap-3">
         <div>
-          <Link href="/admin/article" className="text-sm font-medium text-[#6d675f] hover:text-[#161616]">
+          <Link href="/admin/article" className="text-sm font-medium text-muted hover:text-ink">
             All articles
           </Link>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#161616]">{article ? "Edit article" : "New article"}</h1>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">{article ? "Edit article" : "New article"}</h1>
         </div>
-        <button type="submit" className="h-10 rounded-xl bg-[#2457c5] px-4 text-sm font-semibold text-white">
+        <button type="submit" className="h-10 rounded-xl bg-pine hover:bg-pine-dark px-4 text-sm font-semibold text-white">
           Publish
         </button>
       </div>
@@ -37,12 +37,12 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
       <input type="hidden" name="id" value={article?.id || ""} />
       <input type="hidden" name="contentHtml" defaultValue={article?.contentHtml || ""} />
 
-      <section className="rounded-2xl border border-[#ece7e1] bg-white p-5">
-        <label className="text-sm font-semibold text-[#161616]" htmlFor="slug">
+      <section className="rounded-2xl border border-line bg-white p-5">
+        <label className="text-sm font-semibold text-ink" htmlFor="slug">
           URL slug
         </label>
-        <div className="mt-2 flex overflow-hidden rounded-xl border border-[#e6e1da]">
-          <span className="flex items-center bg-[#f6f4f1] px-3 text-sm text-[#6d675f]">/articles/</span>
+        <div className="mt-2 flex overflow-hidden rounded-xl border border-line">
+          <span className="flex items-center bg-sand px-3 text-sm text-muted">/articles/</span>
           <input
             id="slug"
             name="slug"
@@ -53,7 +53,7 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
             className="h-11 min-w-0 flex-1 px-3 text-sm outline-none"
           />
         </div>
-        <p className="mt-2 text-xs text-[#8a847c]">Public page: /articles/{slug || "your-slug"}</p>
+        <p className="mt-2 text-xs text-muted">Public page: /articles/{slug || "your-slug"}</p>
       </section>
 
       <CountedField
@@ -72,8 +72,8 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
         max={49}
         hint='Shown in search results and the browser tab. Keep the primary keyword. The meta title stays the on-page headline.'
       />
-      <section className="rounded-2xl border border-[#ece7e1] bg-white p-5">
-        <label className="text-sm font-semibold text-[#161616]" htmlFor="description">
+      <section className="rounded-2xl border border-line bg-white p-5">
+        <label className="text-sm font-semibold text-ink" htmlFor="description">
           Meta description
         </label>
         <textarea
@@ -82,13 +82,13 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
           required
           rows={3}
           defaultValue={article?.description || ""}
-          className="mt-2 w-full rounded-xl border border-[#e6e1da] px-3 py-2 text-sm outline-none focus:border-[#2457c5]"
+          className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-pine"
         />
       </section>
 
-      <section className="rounded-2xl border border-[#ece7e1] bg-white p-5">
-        <p className="text-sm font-semibold text-[#161616]">Blog content</p>
-        <div className="mt-3 flex flex-wrap gap-1 border-b border-[#eeeae6] pb-3">
+      <section className="rounded-2xl border border-line bg-white p-5">
+        <p className="text-sm font-semibold text-ink">Blog content</p>
+        <div className="mt-3 flex flex-wrap gap-1 border-b border-line pb-3">
           <Tool label="P" command="formatBlock" value="p" />
           <Tool label="H2" command="formatBlock" value="h2" />
           <Tool label="H3" command="formatBlock" value="h3" />
@@ -98,7 +98,7 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
           <Tool label="1." command="insertOrderedList" />
           <button
             type="button"
-            className="rounded-lg px-2.5 py-1 text-xs font-semibold text-[#3a3a3a] hover:bg-[#f4f2ef]"
+            className="rounded-lg px-2.5 py-1 text-xs font-semibold text-ink hover:bg-sand"
             onMouseDown={(event) => {
               event.preventDefault();
               const url = window.prompt("Link URL", "https://");
@@ -112,7 +112,7 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
           ref={body}
           contentEditable
           suppressContentEditableWarning
-          className="article-body mt-4 min-h-80 text-[#23170f] outline-none"
+          className="article-body mt-4 min-h-80 text-ink outline-none"
           dangerouslySetInnerHTML={{ __html: article?.contentHtml || "" }}
         />
       </section>
@@ -139,8 +139,8 @@ function CountedField({
 }) {
   const limit = max ?? recommended ?? 0;
   return (
-    <section className="rounded-2xl border border-[#ece7e1] bg-white p-5">
-      <label className="text-sm font-semibold text-[#161616]" htmlFor={id}>
+    <section className="rounded-2xl border border-line bg-white p-5">
+      <label className="text-sm font-semibold text-ink" htmlFor={id}>
         {label}
       </label>
       <input
@@ -149,17 +149,17 @@ function CountedField({
         required
         maxLength={max}
         defaultValue={defaultValue}
-        className="mt-2 h-11 w-full rounded-xl border border-[#e6e1da] px-3 text-sm outline-none focus:border-[#2457c5]"
+        className="mt-2 h-11 w-full rounded-xl border border-line px-3 text-sm outline-none focus:border-pine"
         onInput={(event) => {
           const count = event.currentTarget.value.length;
           const note = event.currentTarget.parentElement?.querySelector("[data-count]");
           if (note) note.textContent = `${count}/${limit} characters${max ? " max" : " recommended"}`;
         }}
       />
-      <p data-count className="mt-2 text-xs text-[#8a847c]">
+      <p data-count className="mt-2 text-xs text-muted">
         {defaultValue.length}/{limit} characters{max ? " max" : " recommended"}
       </p>
-      <p className="mt-1 text-xs text-[#8a847c]">{hint}</p>
+      <p className="mt-1 text-xs text-muted">{hint}</p>
     </section>
   );
 }
@@ -168,7 +168,7 @@ function Tool({ label, command, value }: { label: string; command: string; value
   return (
     <button
       type="button"
-      className="rounded-lg px-2.5 py-1 text-xs font-bold text-[#3a3a3a] hover:bg-[#f4f2ef]"
+      className="rounded-lg px-2.5 py-1 text-xs font-bold text-ink hover:bg-sand"
       onMouseDown={(event) => {
         event.preventDefault();
         run(command, value);

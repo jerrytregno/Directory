@@ -10,4 +10,6 @@ prisma/dev.db
 prisma/dev.db-journal
 public/uploads/*
 !public/uploads/.gitkeep
+!public/uploads/437f9334-64ea-4962-a03b-38f2a033cfdc.png
+!public/uploads/d3537fc7-140b-4afe-bec1-06bb96ece7b6.png
 next-env.d.ts

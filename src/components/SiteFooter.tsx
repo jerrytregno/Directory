@@ -3,12 +3,12 @@ import { Logo } from "@/components/Logo";
 
 const directory = [
   { href: "/submit", label: "Submit a listing" },
-  { href: "/articles", label: "Article" },
+  { href: "/articles", label: "Articles" },
 ];
 
 const ownerDirectory = [
   { href: "/admin/submit", label: "Submit a listing" },
-  { href: "/articles", label: "Article" },
+  { href: "/articles", label: "Articles" },
 ];
 
 const account = [

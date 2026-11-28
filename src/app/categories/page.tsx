@@ -45,7 +45,7 @@ export default async function CategoriesPage({
         </button>
       </form>
       {categories.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-sm text-muted">No categories match that search.</p>
+        <p className="mt-8 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-sm text-muted">{query ? "No categories match that search." : "No categories yet."}</p>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((category) => (
