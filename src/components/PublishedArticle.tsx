@@ -91,9 +91,13 @@ export function PublishedArticle({ article }: { article: StoredArticle }) {
         <span aria-hidden="true" className="text-[#d0cbc4]">|</span>
         <span>{longDate(article.createdAt)}</span>
       </p>
+      <div className="mt-6 max-w-md lg:hidden">
+        <AuthorCard />
+      </div>
       <div className="mt-10 grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="article-body min-w-0 max-w-3xl text-[1.05rem] leading-8 text-[#3f3a36]" dangerouslySetInnerHTML={{ __html: body.html }} />
-        <aside className="lg:sticky lg:top-24">
+        <aside className="hidden space-y-8 lg:sticky lg:top-24 lg:block">
+          <AuthorCard />
           {body.items.length > 0 ? (
             <nav aria-label="Table of contents">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a847c]">Table of contents</p>
