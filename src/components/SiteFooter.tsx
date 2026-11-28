@@ -56,12 +56,15 @@ export function SiteFooter({ owner = false }: { owner?: boolean }) {
       <div className="border-t border-line/80">
         <p className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted sm:px-6">
           <span>Submitting a listing is free. SaaSListingHub does not sell placement or charge a submission fee.</span>
-          <span>
-            Powered by{" "}
-            <a href="https://www.blazly.ai" target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:text-pine">
-              Blazly
-            </a>
-          </span>
+          <a
+            href="https://www.blazly.ai"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#d7e6fb] bg-[#eef6ff] py-1 pl-1.5 pr-3 text-xs font-medium text-muted transition hover:border-pine/30 hover:text-ink"
+          >
+            <img src="/blazly-logo.png" alt="" className="h-5 w-5 rounded-full object-cover" />
+            Powered by <span className="font-semibold text-ink">Blazly</span>
+          </a>
         </p>
       </div>
     </footer>
