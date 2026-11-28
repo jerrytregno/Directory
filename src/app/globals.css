@@ -20,6 +20,9 @@
 @layer base {
   body {
     background-color: var(--color-paper);
+    background-image:
+      radial-gradient(900px 280px at 50% -40px, #eef2ff 0%, transparent 72%),
+      linear-gradient(#f8fafc, #f8fafc);
     color: var(--color-ink);
     font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   }
@@ -32,7 +35,13 @@
   }
 
   ::selection {
-    background: #eef2ff;
+    background: #e0e7ff;
+    color: #111827;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
   }
 }
 

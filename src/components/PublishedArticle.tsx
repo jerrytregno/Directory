@@ -2,6 +2,31 @@ import Link from "next/link";
 import { articlesPath } from "@/lib/articles";
 import { longDate, readingMinutes, type StoredArticle } from "@/lib/article-store";
 import { buttonSecondaryClass } from "@/lib/styles";
+
+const author = {
+  name: "Jerryton Surya",
+  role: "Founder & CEO Blazly",
+  linkedin: "https://www.linkedin.com/in/jerryton-surya",
+  photo: "/authors/jerryton-surya.jpg",
+};
+
+function AuthorCard() {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-[#ece7e1] bg-[#fffdfb] px-4 py-3.5">
+      <img src={author.photo} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
+      <div className="min-w-0">
+        <p className="truncate text-[15px] font-semibold text-[#161616]">{author.name}</p>
+        <p className="mt-0.5 text-sm text-[#6d675f]">{author.role}</p>
+        <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-[#0a66c2] hover:underline">
+          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+            <path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.88 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.48h4.52V24H.24V8.48zM8.34 8.48h4.33v2.12h.06c.6-1.14 2.08-2.34 4.28-2.34 4.58 0 5.42 3.01 5.42 6.93V24h-4.52v-6.86c0-1.64-.03-3.74-2.28-3.74-2.28 0-2.63 1.78-2.63 3.62V24H8.34V8.48z" />
+          </svg>
+          LinkedIn Profile
+        </a>
+      </div>
+    </div>
+  );
+}
 function headingText(inner: string) {
   const firstLine = inner.split(/<(?:p|div|ul|ol|li|h\d|br|blockquote|table|section)\b/i)[0] || "";
   return firstLine.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -49,6 +74,13 @@ export function PublishedArticle({ article }: { article: StoredArticle }) {
       </Link>
       <h1 className="mt-6 max-w-4xl text-4xl font-bold leading-[1.15] tracking-[-0.035em] text-[#111] sm:text-5xl">{article.metaTitle}</h1>
       <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#6d675f]">
+        <span>
+          Author:{" "}
+          <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="font-medium text-[#111] underline decoration-[#cfc8bf] underline-offset-2 hover:text-pine">
+            {author.name}
+          </a>
+        </span>
+        <span aria-hidden="true" className="text-[#d0cbc4]">|</span>
         <span className="inline-flex items-center gap-1.5">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <circle cx="12" cy="12" r="8" />

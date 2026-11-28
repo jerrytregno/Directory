@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Logo } from "@/components/Logo";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { logout } from "@/lib/actions/auth";
@@ -13,10 +14,20 @@ type HeaderUser = { name: string; email: string; role: "user" | "admin" } | null
 function ProfileMenu({ user }: { user: NonNullable<HeaderUser> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!confirming) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setConfirming(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [confirming]);
 
   useEffect(() => {
     if (!open) return;
@@ -68,17 +79,51 @@ function ProfileMenu({ user }: { user: NonNullable<HeaderUser> }) {
             </svg>
             Profile
           </Link>
-          <form action={logout} className="border-t border-line">
-            <button type="submit" role="menuitem" className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-ink hover:bg-sand">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M10 7V5.5A1.5 1.5 0 0 1 11.5 4h7A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 10 18.5V17" strokeLinecap="round" />
-                <path d="M4 12h10M11 9l3 3-3 3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Sign out
-            </button>
-          </form>
+          <button
+            type="button"
+            role="menuitem"
+            className="flex w-full items-center gap-3 border-t border-line px-4 py-3 text-left text-sm font-medium text-ink hover:bg-sand"
+            onClick={() => {
+              setOpen(false);
+              setConfirming(true);
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <path d="M10 7V5.5A1.5 1.5 0 0 1 11.5 4h7A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 10 18.5V17" strokeLinecap="round" />
+              <path d="M4 12h10M11 9l3 3-3 3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Sign out
+          </button>
         </div>
       ) : null}
+      {confirming
+        ? createPortal(
+            <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#111827]/40 px-4" role="presentation" onMouseDown={() => setConfirming(false)}>
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="sign-out-title"
+                className="w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-[0_24px_60px_rgba(17,24,39,0.18)]"
+                onMouseDown={(event) => event.stopPropagation()}
+              >
+                <p id="sign-out-title" className="text-center text-base font-semibold text-ink">
+                  Are you sure you want to sign out?
+                </p>
+                <div className="mt-6 flex items-center justify-center gap-3">
+                  <button type="button" className="inline-flex h-10 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-sand" onClick={() => setConfirming(false)}>
+                    Cancel
+                  </button>
+                  <form action={logout}>
+                    <button type="submit" className="inline-flex h-10 items-center rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark">
+                      Sign out
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
@@ -97,7 +142,7 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/90 shadow-[0_8px_24px_rgba(15,23,42,0.04)] backdrop-blur-md">
       <div className="relative flex h-[72px] w-full items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         <Logo />
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex">
@@ -105,7 +150,7 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
             const href = link.href === "/submit" && !user ? "/signup?next=/submit" : link.href;
             const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
             return (
-              <Link key={link.href} href={href} className={`text-sm font-medium transition ${active ? "text-ink" : "text-muted hover:text-ink"}`}>
+              <Link key={link.href} href={href} className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${active ? "bg-mist text-ink" : "text-muted hover:bg-sand hover:text-ink"}`}>
                 {link.label}
               </Link>
             );

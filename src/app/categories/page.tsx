@@ -29,7 +29,7 @@ export default async function CategoriesPage({
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
         Start with a category, then open the listings that have been approved in that area.
       </p>
-      <form action="/categories" className="mt-8 flex max-w-xl items-center gap-2 rounded-lg border border-line bg-white p-1.5 shadow-[0_16px_40px_rgba(22,20,28,0.06)]">
+      <form action="/categories" className="mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
         <label className="sr-only" htmlFor="categories-search">
           Search categories
         </label>

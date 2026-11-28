@@ -1,16 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { adminUpdateListing } from "@/lib/actions/admin";
 import { createListing, updateOwnListing } from "@/lib/actions/listings";
 import { SCRAPE_DRAFT_KEY, type ScrapeDraft } from "@/components/ScrapeReview";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field } from "@/components/Field";
 import { ListingLogo } from "@/components/ListingLogo";
 import { Notice } from "@/components/Notice";
 import { INDUSTRIES } from "@/lib/constants";
-import { buttonClass, buttonSecondaryClass, inputClass } from "@/lib/styles";
+import { buttonClass, buttonSecondaryClass, inputClass, submissionPanelClass } from "@/lib/styles";
 import { initialActionState } from "@/lib/types";
 
 export type ListingFormValues = {
@@ -85,13 +86,16 @@ function ListingFields({
   const action = mode === "create" ? createListing : mode === "admin" ? adminUpdateListing : updateOwnListing;
   const [state, formAction, pending] = useActionState(action, initialActionState);
   const [preview, setPreview] = useState<string | null>(listing?.logoUrl ?? null);
+  const [confirming, setConfirming] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const errors = state.fieldErrors ?? {};
   const categoryName = categories.find((category) => category.id === listing?.categoryId)?.name || listing?.categoryLabel || "";
 
   return (
     <form
+      ref={formRef}
       action={formAction}
-      className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-8"
+      className={submissionPanelClass}
       spellCheck={false}
       autoCorrect="off"
       autoCapitalize="off"
@@ -118,7 +122,7 @@ function ListingFields({
         </Notice>
       ) : null}
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5">
         <Field label="Business / product name" htmlFor="name" error={errors.name}>
           <input id="name" name="name" required minLength={2} maxLength={80} defaultValue={listing?.name} className={inputClass} />
         </Field>
@@ -171,7 +175,7 @@ function ListingFields({
         <input id="tags" name="tags" required minLength={2} maxLength={200} defaultValue={listing?.tags} className={inputClass} />
       </Field>
 
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5">
         <Field label="Twitter / X URL" htmlFor="twitterUrl" error={errors.twitterUrl}>
           <input id="twitterUrl" name="twitterUrl" type="url" defaultValue={listing?.twitterUrl} placeholder="https://" className={inputClass} />
         </Field>
@@ -230,7 +234,7 @@ function ListingFields({
       </Field>
 
       {mode === "admin" && listing ? (
-        <div className="grid gap-5 border-t border-line pt-6 md:grid-cols-2">
+        <div className="grid gap-5 border-t border-line pt-6">
           <Field label="Status" htmlFor="status">
             <select id="status" name="status" defaultValue={listing.status} className={inputClass}>
               <option value="pending">Pending</option>
@@ -241,11 +245,11 @@ function ListingFields({
           <Field label="Rejection note" htmlFor="rejectionNote" hint="Shown to the submitter when the status is rejected.">
             <input id="rejectionNote" name="rejectionNote" defaultValue={listing.rejectionNote} className={inputClass} />
           </Field>
-          <label className="flex items-center gap-2 text-sm font-medium text-ink md:col-span-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-ink">
             <input type="checkbox" name="featured" defaultChecked={listing.featured} className="h-4 w-4 accent-pine" />
             Feature on the homepage. Only approved listings stay featured.
           </label>
-          <label className="flex items-center gap-2 text-sm font-medium text-ink md:col-span-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-ink">
             <input type="checkbox" name="verified" defaultChecked={listing.verified} className="h-4 w-4 accent-pine" />
             Show a verified badge.
           </label>
@@ -258,10 +262,30 @@ function ListingFields({
             Back
           </Link>
         ) : null}
-        <button type="submit" className={buttonClass} disabled={pending}>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={pending}
+          onClick={() => {
+            if (!formRef.current?.reportValidity()) return;
+            if (mode === "create") setConfirming(true);
+            else formRef.current?.requestSubmit();
+          }}
+        >
           {pending ? "Saving..." : mode === "create" ? "Submit listing" : "Save listing"}
         </button>
       </div>
+      <ConfirmDialog
+        open={confirming}
+        title="Are you sure you want to submit?"
+        confirmLabel="Submit"
+        pending={pending}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          formRef.current?.requestSubmit();
+        }}
+      />
     </form>
   );
 }
@@ -464,7 +488,7 @@ function CreateListingForm({ returnTo }: { returnTo?: string }) {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl border border-line bg-white p-6 sm:p-8">
+      <section className={submissionPanelClass}>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-glow">Your website</p>
         <h2 className="mt-3 text-4xl font-extrabold tracking-tight">Add a site to SaaSListingHub</h2>
         <p className="mt-3 text-base leading-7 text-muted">Enter the address. We read what the site shares, then open the form so you can fill anything that was left blank.</p>

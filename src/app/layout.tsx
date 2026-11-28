@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getSession } from "@/lib/auth";
+import { getFirebaseConfig } from "@/lib/firebase-config";
 import "./globals.css";
 
 const sans = Inter({
@@ -27,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={sans.variable}>
       <body className="flex min-h-screen flex-col antialiased">
         <SiteHeader user={session ? { name: session.name, email: session.email, role: session.role } : null} />
+        <SignInPrompt config={getFirebaseConfig()} />
         <main className="flex flex-1 flex-col">{children}</main>
         <SiteFooter owner={session?.role === "admin"} />
       </body>

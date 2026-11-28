@@ -20,7 +20,7 @@ const account = [
 export function SiteFooter({ owner = false }: { owner?: boolean }) {
   const links = owner ? ownerDirectory : directory;
   return (
-    <footer className="mt-auto border-t border-line bg-white">
+    <footer className="mt-auto border-t border-line bg-white/80">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo />
@@ -33,7 +33,7 @@ export function SiteFooter({ owner = false }: { owner?: boolean }) {
           <ul className="mt-3 space-y-2">
             {links.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="text-sm text-muted hover:text-ink">
+                <Link href={link.href} className="text-sm text-muted transition hover:text-pine">
                   {link.label}
                 </Link>
               </li>
@@ -45,7 +45,7 @@ export function SiteFooter({ owner = false }: { owner?: boolean }) {
           <ul className="mt-3 space-y-2">
             {account.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="text-sm text-muted hover:text-ink">
+                <Link href={link.href} className="text-sm text-muted transition hover:text-pine">
                   {link.label}
                 </Link>
               </li>
@@ -54,8 +54,14 @@ export function SiteFooter({ owner = false }: { owner?: boolean }) {
         </div>
       </div>
       <div className="border-t border-line/80">
-        <p className="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-muted sm:px-6">
-          Submitting a listing is free. SaaSListingHub does not sell placement or charge a submission fee.
+        <p className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted sm:px-6">
+          <span>Submitting a listing is free. SaaSListingHub does not sell placement or charge a submission fee.</span>
+          <span>
+            Powered by{" "}
+            <a href="https://www.blazly.ai" target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:text-pine">
+              Blazly
+            </a>
+          </span>
         </p>
       </div>
     </footer>

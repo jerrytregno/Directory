@@ -6,7 +6,7 @@ import { domainFromUrl } from "@/lib/utils";
 export function ListingCard({ listing }: { listing: ListingCardData }) {
   const domain = domainFromUrl(listing.websiteUrl);
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-pine/40">
+    <article className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_16px_40px_rgba(99,91,255,0.12)]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <ListingLogo name={listing.name} logoUrl={listing.logoUrl} />
@@ -23,7 +23,9 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
         </div>
         <span className="shrink-0 rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-pine">Free</span>
       </div>
-      <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-stone-600">{listing.tagline || listing.shortDescription}</p>
+      <p className="mt-4 h-12 overflow-hidden text-sm leading-6 text-muted [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]">
+        {(listing.tagline || listing.shortDescription).replace(/\s+/g, " ")}
+      </p>
       <Link href={`/listing/${listing.slug}`} className="mt-4 truncate text-xs font-medium text-pine hover:underline">
         {domain}
       </Link>

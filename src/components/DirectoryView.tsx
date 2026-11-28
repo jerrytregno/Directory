@@ -31,7 +31,7 @@ export function DirectoryView({
         {description ? <p className="mt-3 text-base leading-7 text-muted">{description}</p> : null}
       </div>
 
-      <form action={pathname} className="mt-8 flex items-center gap-2 rounded-lg border border-line bg-white p-1.5 shadow-[0_16px_40px_rgba(22,20,28,0.06)]">
+      <form action={pathname} className="mt-8 flex items-center gap-2 rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
         <label className="sr-only" htmlFor="category-search">
           Search listings
         </label>

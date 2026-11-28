@@ -36,7 +36,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <h1 className="text-4xl font-extrabold tracking-tight">Search SaaSListingHub</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">AI tools, businesses, and articles.</p>
-      <form action="/search" className="mt-6 flex max-w-2xl items-center gap-2">
+      <form action="/search" className="mt-6 flex max-w-2xl items-center gap-2 rounded-2xl border border-line bg-white p-1.5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
         <input className={inputClass} name="q" defaultValue={query} placeholder="Search AI tools, businesses, and articles" aria-label="Search SaaSListingHub" />
         <button className={buttonClass} type="submit">
           Search
@@ -79,10 +79,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     <p className="mt-0.5 truncate text-sm font-medium text-pine">{site.domain}</p>
                   </div>
                 </div>
-                {site.slogan ? <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-stone-600">{site.slogan}</p> : null}
                 {site.tags.length > 0 ? (
-                  <p className="mt-4 truncate text-xs text-muted">{site.tags.join(" · ")}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {site.tags.slice(0, 3).map((tag) => (
+                      <span key={tag} className="rounded-full bg-mist px-2.5 py-1 text-xs font-medium text-pine">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 ) : null}
+                <p className="mt-2 line-clamp-2 text-sm leading-5 text-muted">{site.slogan}</p>
               </Link>
             ))}
           </div>

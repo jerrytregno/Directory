@@ -132,7 +132,7 @@ export function ProductProfile({
       </div>
 
       {sections.length > 0 ? (
-        <div className="mt-10 rounded-3xl border border-line bg-white px-5 py-6 shadow-[0_18px_40px_rgba(166,78,32,0.06)] sm:px-8">
+        <div className="mt-10 rounded-3xl border border-line bg-white px-5 py-6 shadow-[0_18px_40px_rgba(15,23,42,0.06)] sm:px-8">
           <ProductTabs sections={sections} />
           {description ? (
             <section id="product-information" className="mt-8 scroll-mt-24">

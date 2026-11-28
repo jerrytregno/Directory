@@ -1,13 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createListing } from "@/lib/actions/listings";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field } from "@/components/Field";
 import { ListingLogo } from "@/components/ListingLogo";
 import { Notice } from "@/components/Notice";
 import { INDUSTRIES } from "@/lib/constants";
-import { buttonClass, buttonSecondaryClass, inputClass } from "@/lib/styles";
+import { buttonClass, buttonSecondaryClass, inputClass, submissionPanelClass } from "@/lib/styles";
 import { initialActionState } from "@/lib/types";
 
 export const SCRAPE_DRAFT_KEY = "blazly-scrape-draft";
@@ -65,6 +66,8 @@ export function ScrapeReview() {
   const [draft, setDraft] = useState<ScrapeDraft | null>(null);
   const [editing, setEditing] = useState(false);
   const [state, formAction, pending] = useActionState(createListing, initialActionState);
+  const [confirming, setConfirming] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const raw = sessionStorage.getItem(SCRAPE_DRAFT_KEY);
@@ -111,8 +114,9 @@ export function ScrapeReview() {
 
   return (
     <form
+      ref={formRef}
       action={formAction}
-      className="space-y-6 rounded-3xl border border-line bg-white p-5 sm:p-8"
+      className={submissionPanelClass}
       spellCheck={false}
       onSubmit={() => sessionStorage.removeItem(SCRAPE_DRAFT_KEY)}
     >
@@ -161,7 +165,7 @@ export function ScrapeReview() {
 
       {editing ? (
         <div className="space-y-5">
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5">
             <Field label="Business / product name" htmlFor="name" error={state.fieldErrors?.name}>
               <input id="name" name="name" required minLength={2} maxLength={80} value={draft.name} onChange={(event) => update("name", event.target.value)} className={inputClass} />
             </Field>
@@ -215,7 +219,7 @@ export function ScrapeReview() {
           <Field label="Product Hunt URL (optional)" htmlFor="productHuntUrl" error={state.fieldErrors?.productHuntUrl} hint="Leave this blank if the product is not on Product Hunt.">
             <input id="productHuntUrl" name="productHuntUrl" type="url" placeholder="https://" className={inputClass} />
           </Field>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5">
             <Field label="GitHub repo URL" htmlFor="githubUrl" error={state.fieldErrors?.githubUrl}>
               <input id="githubUrl" name="githubUrl" type="url" value={draft.githubUrl} onChange={(event) => update("githubUrl", event.target.value)} className={inputClass} />
             </Field>
@@ -290,13 +294,32 @@ export function ScrapeReview() {
       )}
 
       <div className="flex flex-wrap gap-3">
-        <button type="submit" className={buttonClass} disabled={pending}>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={pending}
+          onClick={() => {
+            if (!formRef.current?.reportValidity()) return;
+            setConfirming(true);
+          }}
+        >
           {pending ? "Saving..." : "Submit listing"}
         </button>
         <button type="button" className={buttonSecondaryClass} onClick={() => router.push("/submit")}>
           Back
         </button>
       </div>
+      <ConfirmDialog
+        open={confirming}
+        title="Are you sure you want to submit?"
+        confirmLabel="Submit"
+        pending={pending}
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          formRef.current?.requestSubmit();
+        }}
+      />
     </form>
   );
 }

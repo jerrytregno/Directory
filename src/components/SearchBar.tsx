@@ -65,7 +65,7 @@ export function SearchBar({
             tone === "dark" ? "text-white placeholder:text-white/45" : "text-ink placeholder:text-stone-400"
           }`}
         />
-        <button type="submit" className="h-11 shrink-0 rounded-lg bg-pine px-5 text-sm font-semibold text-white transition hover:bg-pine-dark">
+        <button type="submit" className="h-11 shrink-0 rounded-xl bg-pine px-5 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(99,91,255,0.22)] transition hover:bg-pine-dark">
           Search
         </button>
       </form>

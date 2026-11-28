@@ -19,6 +19,23 @@ function googleMessage(code: string) {
   return "Could not sign in with Google. Try again in a moment.";
 }
 
+export async function startGoogleSignIn(config: FirebaseWebConfig, nextPath: string) {
+  const app = getApps().find((item) => item.name === "blazly-auth") ?? initializeApp(config, "blazly-auth");
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const result = await signInWithPopup(auth, provider);
+  const token = await result.user.getIdTokenResult();
+  const expiresIn = Math.max(60, Math.floor((new Date(token.expirationTime).getTime() - Date.now()) / 1000));
+  const state = await completeGoogleLogin({
+    idToken: token.token,
+    refreshToken: result.user.refreshToken,
+    expiresIn,
+    next: nextPath,
+  });
+  return state?.error || "";
+}
+
 export function GoogleAuthButton({ config, nextPath }: { config: FirebaseWebConfig; nextPath: string }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -32,20 +49,8 @@ export function GoogleAuthButton({ config, nextPath }: { config: FirebaseWebConf
     setError("");
     setPending(true);
     try {
-      const app = getApps().find((item) => item.name === "blazly-auth") ?? initializeApp(config, "blazly-auth");
-      const auth = getAuth(app);
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      const result = await signInWithPopup(auth, provider);
-      const token = await result.user.getIdTokenResult();
-      const expiresIn = Math.max(60, Math.floor((new Date(token.expirationTime).getTime() - Date.now()) / 1000));
-      const state = await completeGoogleLogin({
-        idToken: token.token,
-        refreshToken: result.user.refreshToken,
-        expiresIn,
-        next: nextPath,
-      });
-      if (state?.error) setError(state.error);
+      const message = await startGoogleSignIn(config, nextPath);
+      if (message) setError(message);
     } catch (caught) {
       if (caught && typeof caught === "object" && "digest" in caught && String(caught.digest).startsWith("NEXT_REDIRECT")) {
         throw caught;

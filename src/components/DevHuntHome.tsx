@@ -48,19 +48,18 @@ function withoutPrice(text: string) {
 }
 
 function ProductCard({ tool }: { tool: RankedLaunch }) {
-  const slogan = withoutPrice(tool.slogan);
+  const slogan = withoutPrice(tool.slogan).replace(/\s+/g, " ");
   return (
     <SiteLink href={productHref(tool)} className="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_16px_40px_rgba(99,91,255,0.12)]">
       <div className="flex items-start gap-3">
         <Logo src={tool.logo} />
         <div className="min-w-0">
           <p className="truncate text-base font-semibold text-ink">{tool.name}</p>
-          <p className="mt-0.5 truncate text-sm text-pine">{tool.domain}</p>
+          <p className="truncate text-sm text-pine">{tool.domain}</p>
         </div>
       </div>
-      {slogan ? <p className="mt-4 line-clamp-2 flex-1 text-sm leading-6 text-muted">{slogan}</p> : null}
       {tool.tags.length > 0 ? (
-        <div className="mt-4 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {tool.tags.slice(0, 3).map((tag) => (
             <span key={tag} className="rounded-full bg-mist px-2.5 py-1 text-xs font-medium text-pine">
               {tag}
@@ -68,7 +67,8 @@ function ProductCard({ tool }: { tool: RankedLaunch }) {
           ))}
         </div>
       ) : null}
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4 text-xs text-muted">
+      <p className="mt-2 line-clamp-2 text-sm leading-5 text-muted">{slogan}</p>
+      <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2 text-xs text-muted">
         <span>Free</span>
         <span>{tool.views.toLocaleString()} impressions</span>
       </div>
@@ -120,7 +120,8 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
     <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-line bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(15,23,42,0.06)]">
+          <div key={stat.label} className="rounded-2xl border border-line bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-pine/20 hover:shadow-[0_16px_36px_rgba(99,91,255,0.1)]">
+            <span className="mb-3 block h-1 w-8 rounded-full bg-pine" />
             <dt className="text-sm font-medium text-muted">{stat.label}</dt>
             <dd className="mt-2 text-3xl font-extrabold tracking-tight text-ink">{stat.value}</dd>
             <p className="mt-1 text-xs font-medium text-pine">{stat.note}</p>
