@@ -1,11 +1,13 @@
 "use server";
 
-import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { acceptedAdminPasswords, passwordMatches } from "@/lib/admin-passwords";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { SignJWT, jwtVerify } from "jose";
+import { defaultArticleAuthor } from "@/lib/article-author";
 import { deleteStoredArticle, saveStoredArticle, slugifyTitle } from "@/lib/article-store";
+import { savePublicImage } from "@/lib/uploads";
 
 const COOKIE = "article_admin";
 
@@ -13,17 +15,6 @@ function secret() {
   const value = process.env.AUTH_SECRET;
   if (!value || value.length < 16) throw new Error("AUTH_SECRET is missing.");
   return new TextEncoder().encode(value);
-}
-
-function expectedPassword() {
-  return process.env.ARTICLE_ADMIN_PASSWORD || "Vision_@2404";
-}
-
-function samePassword(input: string, expected: string) {
-  const left = Buffer.from(input);
-  const right = Buffer.from(expected);
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
 }
 
 export async function articleAdminUnlocked() {
@@ -38,8 +29,8 @@ export async function articleAdminUnlocked() {
 }
 
 export async function unlockArticleAdmin(_prev: { error?: string }, formData: FormData): Promise<{ error?: string }> {
-  const password = String(formData.get("password") || "");
-  if (!samePassword(password, expectedPassword())) return { error: "That password is incorrect." };
+  const password = String(formData.get("password") || "").trim();
+  if (!acceptedAdminPasswords().some((expected) => passwordMatches(password, expected))) return { error: "That password is incorrect." };
   const token = await new SignJWT({ scope: "article-admin" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -62,9 +53,22 @@ function requireUnlocked() {
   });
 }
 
+function existingAuthorImage(formData: FormData) {
+  const current = String(formData.get("existingAuthorImage") || "").trim();
+  return current.startsWith("/") ? current : defaultArticleAuthor.image;
+}
+
 export async function publishArticle(formData: FormData) {
   await requireUnlocked();
   const id = String(formData.get("id") || "") || undefined;
+  const back = id ? `/admin/article/${id}` : "/admin/article/new";
+  const uploaded = formData.get("authorImage");
+  let authorImage = existingAuthorImage(formData);
+  if (uploaded instanceof File && uploaded.size > 0) {
+    const saved = await savePublicImage(uploaded, "Author photo");
+    if (saved.error || !saved.url) redirect(`${back}?error=${encodeURIComponent(saved.error || "Add an author photo.")}`);
+    authorImage = saved.url;
+  }
   try {
     const saved = saveStoredArticle({
       id,
@@ -73,13 +77,14 @@ export async function publishArticle(formData: FormData) {
       titleTag: String(formData.get("titleTag") || ""),
       description: String(formData.get("description") || ""),
       contentHtml: String(formData.get("contentHtml") || ""),
+      authorName: String(formData.get("authorName") || ""),
+      authorImage,
     });
     revalidatePath("/");
     revalidatePath("/articles");
     revalidatePath(`/articles/${saved.slug}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not publish the article.";
-    const back = id ? `/admin/article/${id}` : "/admin/article/new";
     redirect(`${back}?error=${encodeURIComponent(message)}`);
   }
   redirect("/admin/article");

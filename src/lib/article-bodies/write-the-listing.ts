@@ -138,5 +138,31 @@ Use the same source on the homepage hero, or accept that you are running two pro
 Then measure the boring things. Visits from the directory, signups or demo requests from those visits, and the questions people ask on the first call. If the questions show a misunderstanding, the listing or the homepage is unclear, and the fix is a sentence, not another directory. If the right people arrive and understand the job, leave the words alone. A listing that works is not a draft you are obligated to freshen for the sake of activity. It is a promise you keep until the product changes.
 
 Read it one last time as a buyer with ninety seconds. You should be able to say what it does, who it is for, what it will not do, and what it costs, without inferring anything the card did not say. If you can, submit it. If you cannot, the missing piece is still in your head, and the buyer cannot read your head. Put it on the card.
+
+## Frequently asked questions
+
+How long should the first sentence be?
+
+One sentence, with a user and a job a person could watch. If the verb is “helps” or “enables,” you have not reached the job yet. Put a boundary in that sentence or the one right after it, so the wrong buyer can leave before the demo.
+
+What if I do not have customer proof yet?
+
+Say the stage instead of inventing a number. “In beta with design teams who send client proposals” is honest. “Loved by thousands” is not. An empty proof line is cleaner than a counterfeit one.
+
+Should the listing repeat the homepage slogan?
+
+Only if the slogan names the job. If the homepage is a mood and the listing is a workflow, the click feels like a trick. The first screen of the site should be recognizable as the same promise, not as a rival campaign.
+
+How often should I rewrite the listing?
+
+When the price, the main workflow, or who it is for changes. Not every time the tone feels too small. Specific listings decay when a team keeps adding “for teams of all sizes” and “and more.”
+
+What belongs in the feature list?
+
+Three to six things a person could watch happen. If you would have to say “well, not exactly” on a demo, delete the line or rewrite it until “exactly” is comfortable. Order the list by the job, not by what shipped on Friday.
+
+## Summary
+
+The card earns the click when a stranger can say what the product does, who it is for, what it will not do, and what it costs, without guessing. Write that in plain words, save it as the source for every other directory, and change it only when the product changes. A fast no from the wrong person is a successful listing. A confused maybe is a wasted click.
 `),
 };

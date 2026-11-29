@@ -114,5 +114,31 @@ Write the category you chose, the two you rejected, and the reason, in the same 
 Revisit the choice when you have twenty conversations from the directory, or after ninety days, whichever comes first. Twenty is enough to hear a pattern and not enough to let a single odd deal rewrite the shelf. If the pattern matches the category, stop debating it in marketing meetings. Debate produces synonym lists. Browsing does not use your synonym list. If the pattern contradicts the category, move once, rewrite the boundary in the first sentence, and give the new shelf another quiet period before you move again.
 
 A category is not a brand campaign. It is a promise about who will be standing next to you when a buyer compares. Choose the promise a buyer would make with their own words. Keep the sentence specific enough that the wrong neighbor cannot speak for you. And when the product’s real job shifts, change the shelf in the same week you would change the homepage. The aisle is part of the product’s public truth. Leave it accurate, even when a larger label would have sounded more impressive in the announcement.
+
+## Frequently asked questions
+
+What if two categories are both true?
+
+Open both and read the neighbors. Keep the shelf a first-time reader would not misunderstand, and put the nuance in the first sentence. Do not submit the same product to five near-synonyms to cover the map.
+
+Should I pick the most popular category?
+
+No. A popular label is a count of submissions, not a map of your job. A billing product filed beside chat assistants will look as if buyers do not understand it. They understood the shelf.
+
+Where do I file a product that only uses AI as a feature?
+
+Lead with the job. Use an AI list when the model is the product, not when a chatbot sits in the corner of an ordinary tool. You can be in both places. The main shelf should still be the errand the buyer is trying to finish.
+
+What if my exact category does not exist?
+
+Choose the closest true shelf a buyer would type, and let the description carry the niche. A label only your company uses is not a place people browse. After approval, look at the neighbors again and ask for a move if the comparison is wrong.
+
+When should I change categories?
+
+After about twenty conversations from the directory, or ninety days, whichever comes first. Move only if buyers were looking in a different aisle and the neighbors there are a fair comparison. Move once, rewrite the boundary, and leave the new shelf quiet before you move again.
+
+## Summary
+
+A category is the aisle a buyer is already walking, not the biggest label you can claim. Choose it from phrases customers use and from the products standing next to you. Then keep the homepage on that same job. When the real work of the product shifts, change the shelf in the same week you would change the first screen of the site.
 `),
 };

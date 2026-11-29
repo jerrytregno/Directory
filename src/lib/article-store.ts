@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { defaultArticleAuthor } from "@/lib/article-author";
 import { articles as seedArticles } from "@/lib/articles";
 import type { Article, ArticleBlock } from "@/lib/article-types";
+
+export { defaultArticleAuthor };
 
 export type StoredArticle = {
   id: string;
@@ -10,6 +13,8 @@ export type StoredArticle = {
   titleTag: string;
   description: string;
   contentHtml: string;
+  authorName: string;
+  authorImage: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -48,8 +53,19 @@ function seedRecord(article: Article): StoredArticle {
     titleTag: shortTitleTag(article.title),
     description: article.description,
     contentHtml: seedHtml(article),
+    authorName: defaultArticleAuthor.name,
+    authorImage: defaultArticleAuthor.image,
     createdAt,
     updatedAt: createdAt,
+  };
+}
+
+function withAuthor(article: StoredArticle): StoredArticle {
+  const image = article.authorImage?.trim();
+  return {
+    ...article,
+    authorName: article.authorName?.trim() || defaultArticleAuthor.name,
+    authorImage: image?.startsWith("/") ? image : defaultArticleAuthor.image,
   };
 }
 
@@ -61,7 +77,7 @@ function readFile(): StoredArticle[] {
     return seeded;
   }
   const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as StoredArticle[];
-  return Array.isArray(parsed) ? parsed : [];
+  return Array.isArray(parsed) ? parsed.map(withAuthor) : [];
 }
 
 function writeFile(articles: StoredArticle[]) {
@@ -112,6 +128,8 @@ export function listArticleCards() {
     description: article.description,
     dateShort: shortDate(article.createdAt),
     minutes: readingMinutes(article.contentHtml),
+    authorName: article.authorName,
+    authorImage: article.authorImage,
   }));
 }
 
@@ -145,11 +163,17 @@ export function saveStoredArticle(input: {
   titleTag: string;
   description: string;
   contentHtml: string;
+  authorName: string;
+  authorImage: string;
 }) {
   const articles = readFile();
   const slug = slugifyTitle(input.slug);
   if (!slug) throw new Error("Add a URL slug.");
   if (!input.metaTitle.trim()) throw new Error("Add a meta title.");
+  const authorName = input.authorName.trim();
+  if (authorName.length < 2) throw new Error("Add the author's name.");
+  const authorImage = input.authorImage.trim();
+  if (!authorImage.startsWith("/")) throw new Error("Add an author photo.");
   const duplicate = articles.find((article) => article.slug === slug && article.id !== input.id);
   if (duplicate) throw new Error("That URL slug is already used.");
   const now = new Date().toISOString();
@@ -160,6 +184,8 @@ export function saveStoredArticle(input: {
     titleTag: shortTitleTag(input.titleTag),
     description: input.description.trim(),
     contentHtml: sanitizeArticleHtml(input.contentHtml),
+    authorName,
+    authorImage,
     createdAt: articles.find((article) => article.id === input.id)?.createdAt ?? now,
     updatedAt: now,
   };

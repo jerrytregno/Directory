@@ -120,5 +120,31 @@ You will know you are finished when an edit to the hero makes you wince at the t
 Keep the test in the monthly read you already owe the listing. Once a month, follow your own directory link and stop at the first screen. If you feel a jump, fix the jump before you look at analytics. The analytics will only tell you that people left. The side-by-side read tells you why, in time to repair the promise before another buyer has to be the one who discovers it.
 
 The directory’s job is to start a true sentence in front of the right neighbor products. The homepage’s job is to finish that same sentence without changing the subject. When both do their job, the click becomes a conversation about fit. When they do not, the click becomes a small act of mistrust. Make them agree before you ask another directory to send you anyone else.
+
+## Frequently asked questions
+
+What has to match on the first screen?
+
+The job, the user, and the shape of the price, including how someone starts. The picture should show the tool the card described. The button should do what the listing implied, not open a different offer.
+
+Can the homepage say more than the listing?
+
+Yes, further down the page. It cannot start a second product in the hero. Detail can accumulate. A new slogan, a new audience, or a new price story cannot.
+
+What if the homepage is more accurate than the listing?
+
+Update the listing in the same week you change the hero. If a vendor owns the login and will not let you edit, do not change the public promise until you can change it everywhere it still appears.
+
+How do I test the handoff without booking a meeting?
+
+Give someone outside the company twenty seconds on the homepage, then show the card. Ask whether it is one product. If they have to reconcile two stories, you are not done. Do not explain the brand to them.
+
+Should a homepage experiment become the listing?
+
+No. Point the listing at the stable story. Send only traffic you can afford to confuse into the experiment. Update the card when the experiment wins, not while it is still a guess.
+
+## Summary
+
+The listing starts one true sentence next to the right neighbors. The homepage has to finish that sentence without changing the subject. You are done when a stranger can retell one job, one user, and one way to start, including the price, and never notice the join. Fix that handoff before you ask another directory to send you anyone else.
 `),
 };

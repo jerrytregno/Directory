@@ -114,5 +114,31 @@ One owner. One source document with the sentence, the price line, the features, 
 When the quarterly review says the page is still true and the occasional buyer who comes through it already understands the job, you have a working listing. Do not punish it for being quiet relative to a launch. Add another accurate page elsewhere if you have the attention to maintain it. If you do not have the attention, one true page is the better catalog. Fifty stale ones are not a strategy. They are a trail of promises you forgot you made.
 
 Approval got you onto the shelf. The months after are whether you deserve to stay understandable. Read the card. Match the site. Count the conversations that were actually about your job. Change the words when the product changes, and leave them alone when the only problem is that the shelf is not a stage. That is the work after the email, and it is the work that makes the email have been worth the wait.
+
+## Frequently asked questions
+
+What should I measure after the listing goes live?
+
+Arrivals from that directory, serious conversations from those arrivals, and the questions people repeat. Ignore a launch-week clock. Give a browsing directory sixty to ninety days before you decide it failed.
+
+Should approval be reported as a campaign win?
+
+Report it as a page. Say what the card says, how many serious conversations arrived, and which sentence you changed. A report that leads with impressions trains the company to expect a launch every time you edit a noun.
+
+When is it too soon to rewrite the listing?
+
+Do not rewrite it because the page feels small. Edit when a fact changed or the same misunderstanding repeats. Impatience is a fact about your calendar, not about the product.
+
+What if the product changes after approval?
+
+Update the listing in the same week, or take it down if you cannot update it. A misleading page is worse than no page. Do not buy a placement on top of a sentence you already know is wrong.
+
+Who should own the listing after it is approved?
+
+One person who will read the live card out loud once a month and refuse a feature line that is not shipped. A source document and a simple count of serious conversations are enough to keep the page true next year.
+
+## Summary
+
+Approval puts the product on the shelf. The months after decide whether a buyer who arrives already understands the job. Count those conversations, match the homepage to the card, and change the words when the product changes. Leave them alone when the only problem is that a directory is quieter than a launch. One true page is a better catalog than fifty stale ones.
 `),
 };

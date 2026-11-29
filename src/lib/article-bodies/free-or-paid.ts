@@ -124,5 +124,31 @@ From what remains, submit yourself to one reviewed directory and, if your buyers
 If a bulk offer arrives while you wait for review, archive it. You can always buy noise later. You cannot always get your name off it. The public record is a small set of pages you would show a customer. A free reviewed listing can be one of them. A paid placement can be one of them when it is specific, labeled, and measured. A package that cannot explain itself in a sentence should not be on the list at all.
 
 The rule is short enough to reuse. Pay for a placement you can point to, on a site your buyers use, for a time you chose, with a sentence that is already true. Do not pay to be “included” where inclusion is the product, and do not pay a stranger to speak for you on forty sites. Speak once, clearly, on a few pages you can still edit next month. That is the whole distinction between a listing and an ad, and it is the distinction that keeps the budget honest.
+
+## Frequently asked questions
+
+Is a free listing the same as a low-quality listing?
+
+No. Free means you are not paying for the slot. Review is a separate question. A free listing that a person approves can be a better catalog entry than a paid line on a page that accepts everyone.
+
+What am I buying when I pay a directory?
+
+A specific, labeled placement for a time you chose: a featured card, a banner, or a category sponsorship. You are not buying a permanent place in the catalog. Write down what a visitor sees, and what you keep if you stop paying.
+
+Should I buy a bulk submission package?
+
+No. You usually lose the logins, the wording, and the ability to correct a stale sentence. Archive the offer. You can buy noise later. You cannot always get your name off it.
+
+Can I promote a listing that is still vague?
+
+Do not. A featured slot on a confused description makes the wrong clicks louder. Spend the month on the sentence and the homepage. The placement will still be for sale after the words are true.
+
+How do I tell an ad from a normal submission on SaaSListingHub?
+
+Words such as featured, sponsor, or banner mean an ad, and an admin reviews that request separately. The ordinary submit path is a free listing. There is no checkout inside the product submission that sells inclusion.
+
+## Summary
+
+Pay for a placement you can point to, on a site your buyers use, for a time you chose, with a sentence that is already true. Do not pay to be included where inclusion is the product, and do not pay a stranger to speak for you on forty sites. Let the free record exist first. Rent a louder voice only after a customer has named that exact page as the place they looked.
 `),
 };

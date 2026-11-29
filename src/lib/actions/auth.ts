@@ -1,7 +1,7 @@
 "use server";
 
-import { timingSafeEqual } from "crypto";
 import { redirect } from "next/navigation";
+import { acceptedAdminPasswords, passwordMatches } from "@/lib/admin-passwords";
 import { clearSession, getSession, refreshSessionName, setAuthCookies } from "@/lib/auth";
 import { FirebaseAuthError, confirmPasswordReset, lookupIdToken, sendPasswordReset, signIn, signUp } from "@/lib/firebase-auth";
 import { runWithToken } from "@/lib/firebase-db";
@@ -109,13 +109,6 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   redirect(safeNextPath(formString(formData, "next")));
 }
 
-function passwordMatches(input: string, expected: string) {
-  const left = Buffer.from(input);
-  const right = Buffer.from(expected);
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
-}
-
 export async function completeGoogleLogin(input: {
   idToken: string;
   refreshToken: string;
@@ -150,33 +143,41 @@ export async function completeGoogleLogin(input: {
   redirect(safeNextPath(input.next));
 }
 
-async function openAdminAccount(password: string) {
-  try {
-    return await signIn("admin@blazly.com", password);
-  } catch (error) {
-    const missing =
-      error instanceof FirebaseAuthError &&
-      (error.code === "EMAIL_NOT_FOUND" || error.code === "INVALID_LOGIN_CREDENTIALS");
-    if (!missing) throw error;
+function canRetryAdminSignIn(error: unknown) {
+  return (
+    error instanceof FirebaseAuthError &&
+    (error.code === "EMAIL_NOT_FOUND" || error.code === "INVALID_LOGIN_CREDENTIALS" || error.code === "INVALID_PASSWORD")
+  );
+}
+
+async function openAdminAccount(passwords: string[]) {
+  let lastError: unknown;
+  for (const password of passwords) {
     try {
-      return await signUp("admin@blazly.com", password);
-    } catch (signupError) {
-      if (signupError instanceof FirebaseAuthError && signupError.code.startsWith("EMAIL_EXISTS")) throw error;
-      throw signupError;
+      return await signIn("admin@blazly.com", password);
+    } catch (error) {
+      lastError = error;
+      if (!canRetryAdminSignIn(error)) throw error;
     }
+  }
+  try {
+    return await signUp("admin@blazly.com", passwords[0]);
+  } catch (signupError) {
+    if (signupError instanceof FirebaseAuthError && signupError.code.startsWith("EMAIL_EXISTS")) throw lastError ?? signupError;
+    throw signupError;
   }
 }
 
 export async function unlockAdmin(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const password = formString(formData, "password");
-  const expected = process.env.ADMIN_PASSWORD || process.env.ARTICLE_ADMIN_PASSWORD || "Vision_@2404";
-  if (!passwordMatches(password, expected)) {
+  const password = formString(formData, "password").trim();
+  const accepted = acceptedAdminPasswords();
+  if (!accepted.some((expected) => passwordMatches(password, expected))) {
     return { error: "That password is incorrect." };
   }
 
   const current = await getSession();
   try {
-    const auth = await openAdminAccount(expected);
+    const auth = await openAdminAccount(accepted);
     await runWithToken(auth.idToken, async (db) => {
       const existing = await getUser(db, auth.localId);
       if (existing?.role === "admin") return existing;

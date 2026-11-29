@@ -3,7 +3,9 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { publishArticle } from "@/lib/actions/article-admin";
+import { defaultArticleAuthor } from "@/lib/article-author";
 import type { StoredArticle } from "@/lib/article-store";
+import { buttonSecondaryClass } from "@/lib/styles";
 
 function run(command: string, value?: string) {
   document.execCommand(command, false, value);
@@ -22,16 +24,20 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
         if (field instanceof HTMLInputElement) field.value = body.current?.innerHTML || "";
       }}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <Link href="/admin/article" className="text-sm font-medium text-muted hover:text-ink">
-            All articles
-          </Link>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">{article ? "Edit article" : "New article"}</h1>
-        </div>
-        <button type="submit" className="h-10 rounded-xl bg-pine hover:bg-pine-dark px-4 text-sm font-semibold text-white">
+      <div className="sticky top-[72px] z-30 flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 px-3 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.04)] backdrop-blur">
+        <Link href="/admin/article" className={buttonSecondaryClass}>
+          <svg viewBox="0 0 24 24" className="mr-2 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Back
+        </Link>
+        <button type="submit" className="h-10 rounded-xl bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark">
           Publish
         </button>
+      </div>
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-pine">{article ? "Editing" : "New article"}</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">{article ? article.metaTitle : "Write a new article"}</h1>
       </div>
       {error ? <p className="rounded-xl bg-[#fff1f0] px-3 py-2 text-sm text-[#9f1239]">{error}</p> : null}
       <input type="hidden" name="id" value={article?.id || ""} />
@@ -83,6 +89,33 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
           rows={3}
           defaultValue={article?.description || ""}
           className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-pine"
+        />
+      </section>
+
+      <section className="rounded-2xl border border-line bg-white p-5">
+        <label className="text-sm font-semibold text-ink" htmlFor="authorName">
+          Author name
+        </label>
+        <input
+          id="authorName"
+          name="authorName"
+          required
+          maxLength={80}
+          defaultValue={article?.authorName || defaultArticleAuthor.name}
+          className="mt-2 h-11 w-full rounded-xl border border-line px-3 text-sm outline-none focus:border-pine"
+        />
+        <p className="mt-4 text-sm font-semibold text-ink">Author photo</p>
+        <img
+          src={article?.authorImage || defaultArticleAuthor.image}
+          alt=""
+          className="mt-2 h-16 w-16 rounded-full object-cover"
+        />
+        <input type="hidden" name="existingAuthorImage" value={article?.authorImage || defaultArticleAuthor.image} />
+        <input
+          className="mt-3 block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-sand file:px-3 file:py-2 file:text-sm file:font-semibold file:text-ink"
+          type="file"
+          name="authorImage"
+          accept="image/png,image/jpeg,image/webp,image/gif"
         />
       </section>
 
