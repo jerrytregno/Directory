@@ -6,8 +6,9 @@ import type { RankedLaunch } from "@/lib/launch-board";
 
 function Logo({ src }: { src?: string }) {
   const [failed, setFailed] = useState(false);
-  if (!src || failed) return null;
-  return <img src={src} alt="" className="h-11 w-11 shrink-0 rounded-xl border border-line bg-white object-cover" onError={() => setFailed(true)} />;
+  if (!src) return null;
+  if (failed) return <span className="h-11 w-11 shrink-0 rounded-xl border border-line bg-white" aria-hidden="true" />;
+  return <img src={src} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl border border-line bg-white object-cover" onError={() => setFailed(true)} />;
 }
 
 let hrefTools: { domain: string }[] = [];
@@ -81,7 +82,7 @@ function ProductCard({ tool }: { tool: RankedLaunch }) {
 
 const stats = [
   { label: "Total impressions", value: "184.6K", note: "+286 today" },
-  { label: "Domain rating", value: "70", note: "Ahrefs" },
+  { label: "Number of users", value: "18,400", note: "+126 this week" },
   { label: "Tools launched", value: "263", note: "+9 this week" },
 ];
 
@@ -103,6 +104,21 @@ const sorts = [
   { id: "trending", label: "Trending" },
 ] as const;
 
+export function HomeStats() {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {stats.map((stat) => (
+        <div key={stat.label} className="rounded-2xl border border-line bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-pine/20 hover:shadow-[0_16px_36px_rgba(99,91,255,0.1)]">
+          <span className="mb-3 block h-1 w-8 rounded-full bg-pine" />
+          <p className="text-sm font-medium text-muted">{stat.label}</p>
+          <p className="mt-2 text-3xl font-extrabold tracking-tight text-ink">{stat.value}</p>
+          <p className="mt-1 text-xs font-medium text-pine">{stat.note}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
   hrefTools = launches;
   const [filter, setFilter] = useState("all");
@@ -117,18 +133,7 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
   });
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-line bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-pine/20 hover:shadow-[0_16px_36px_rgba(99,91,255,0.1)]">
-            <span className="mb-3 block h-1 w-8 rounded-full bg-pine" />
-            <dt className="text-sm font-medium text-muted">{stat.label}</dt>
-            <dd className="mt-2 text-3xl font-extrabold tracking-tight text-ink">{stat.value}</dd>
-            <p className="mt-1 text-xs font-medium text-pine">{stat.note}</p>
-          </div>
-        ))}
-      </dl>
-
+    <>
       <div className="mt-8 flex max-w-full flex-wrap gap-2">
         {filters.map((item) => {
           const on = filter === item.id;
@@ -174,6 +179,6 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
           ))}
         </div>
       )}
-    </section>
+    </>
   );
 }

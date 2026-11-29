@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
-import { DevHuntHome } from "@/components/DevHuntHome";
+import { DevHuntHome, HomeStats } from "@/components/DevHuntHome";
 import { getSession } from "@/lib/auth";
 import { loadLaunchBoard } from "@/lib/launch-board";
 
@@ -10,9 +11,39 @@ export const metadata: Metadata = {
   description: "This week's developer tools and the websites developers are launching, plus a free directory of AI tools and businesses.",
 };
 
-export default async function HomePage() {
-  const [board, session] = await Promise.all([loadLaunchBoard(), getSession()]);
-  const launchHref = session?.role === "admin" ? "/admin/submit" : "/submit";
+function LaunchProductLink({ href }: { href: string }) {
+  return (
+    <Link href={href} className="inline-flex h-16 shrink-0 items-center justify-center rounded-2xl bg-pine px-6 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(99,91,255,0.35)] transition hover:-translate-y-0.5 hover:bg-pine-dark">
+      Launch product
+    </Link>
+  );
+}
+
+async function LaunchProduct() {
+  const session = await getSession();
+  return <LaunchProductLink href={session?.role === "admin" ? "/admin/submit" : "/submit"} />;
+}
+
+async function HomeListings() {
+  const board = await loadLaunchBoard();
+  return <DevHuntHome launches={board.launches} />;
+}
+
+function BoardFallback() {
+  return (
+    <div aria-hidden="true">
+      <div className="mt-8 h-9" />
+      <div className="mt-8 h-8 w-64 rounded-lg bg-line" />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 3 }, (_, index) => (
+          <div key={index} className="h-64 rounded-2xl border border-line bg-white" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function HomePage() {
   return (
     <>
       <section className="relative w-full overflow-hidden px-4 pb-8 pt-16 sm:px-8 lg:px-10 lg:pt-20">
@@ -43,9 +74,9 @@ export default async function HomePage() {
               Search
             </button>
           </form>
-          <Link href={launchHref} className="inline-flex h-16 shrink-0 items-center justify-center rounded-2xl bg-pine px-6 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(99,91,255,0.35)] transition hover:-translate-y-0.5 hover:bg-pine-dark">
-            Launch product
-          </Link>
+          <Suspense fallback={<LaunchProductLink href="/submit" />}>
+            <LaunchProduct />
+          </Suspense>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
             <span className="text-muted">Try</span>
@@ -57,7 +88,12 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      <DevHuntHome launches={board.launches} />
+      <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+        <HomeStats />
+        <Suspense fallback={<BoardFallback />}>
+          <HomeListings />
+        </Suspense>
+      </section>
     </>
   );
 }

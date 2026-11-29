@@ -1,6 +1,15 @@
 import { createHash, randomBytes } from "crypto";
 import type { ZodError } from "zod";
 
+const CANONICAL_ORIGIN = "https://www.saaslistinghub.com";
+
+export function publicSiteUrl() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
+  const isLocal = !configured || /\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(configured);
+  if (process.env.NODE_ENV === "production" && isLocal) return CANONICAL_ORIGIN;
+  return configured || "http://localhost:3000";
+}
+
 export function slugify(input: string) {
   const slug = input
     .normalize("NFKD")

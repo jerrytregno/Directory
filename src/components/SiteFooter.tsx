@@ -62,7 +62,7 @@ export function SiteFooter({ owner = false }: { owner?: boolean }) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-[#d7e6fb] bg-[#eef6ff] py-1 pl-1.5 pr-3 text-xs font-medium text-muted transition hover:border-pine/30 hover:text-ink"
           >
-            <img src="/blazly-logo.png" alt="" className="h-5 w-5 rounded-full object-cover" />
+            <img src="/blazly-logo.png" alt="" width={20} height={20} className="h-5 w-5 rounded-full object-cover" />
             Powered by <span className="font-semibold text-ink">Blazly</span>
           </a>
         </p>
