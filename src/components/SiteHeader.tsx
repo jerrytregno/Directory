@@ -157,7 +157,7 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 shadow-[0_8px_24px_rgba(15,23,42,0.04)] backdrop-blur-md">
-      <div className="relative mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+      <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:px-6">
         <Logo />
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 lg:flex">
           {links.map((link) => {
@@ -188,10 +188,10 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
             <ProfileMenu user={user} />
           ) : (
             <>
-              <Link href="/login" className="inline-flex h-8 items-center rounded-full border border-line bg-white px-2.5 text-xs font-semibold text-ink shadow-sm hover:bg-sand sm:h-10 sm:px-4 sm:text-sm">
+              <Link href="/login" className="inline-flex h-8 items-center rounded-full border border-line bg-white px-2 text-xs font-semibold text-ink shadow-sm hover:bg-sand sm:h-10 sm:px-4 sm:text-sm">
                 Login
               </Link>
-              <Link href="/signup" className="inline-flex h-8 items-center rounded-full bg-pine px-2.5 text-xs font-semibold text-white hover:bg-pine-dark sm:h-10 sm:px-4 sm:text-sm">
+              <Link href="/signup" className="inline-flex h-8 items-center rounded-full bg-pine px-2 text-xs font-semibold text-white hover:bg-pine-dark sm:h-10 sm:px-4 sm:text-sm">
                 Sign up
               </Link>
             </>

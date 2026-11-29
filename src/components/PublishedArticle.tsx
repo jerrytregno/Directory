@@ -78,15 +78,15 @@ export function PublishedArticle({ article }: { article: StoredArticle }) {
   const author = authorOf(article);
 
   return (
-    <article className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+      <article className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-14">
       <Link href={articlesPath} className={buttonSecondaryClass}>
         <svg viewBox="0 0 24 24" className="mr-2 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         Back
       </Link>
-      <h1 className="mt-6 max-w-4xl text-4xl font-bold leading-[1.15] tracking-[-0.035em] text-ink sm:text-5xl">{article.metaTitle}</h1>
-      <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+      <h1 className="mt-6 max-w-4xl text-3xl font-bold leading-[1.15] tracking-[-0.035em] text-ink sm:text-5xl">{article.metaTitle}</h1>
+      <p className="mt-5 flex flex-col gap-1.5 text-sm text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
         <span>
           Author:{" "}
           {author.linkedin ? (
@@ -97,7 +97,7 @@ export function PublishedArticle({ article }: { article: StoredArticle }) {
             <span className="font-medium text-ink">{author.name}</span>
           )}
         </span>
-        <span aria-hidden="true" className="text-line">|</span>
+        <span aria-hidden="true" className="hidden text-line sm:inline">|</span>
         <span className="inline-flex items-center gap-1.5">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <circle cx="12" cy="12" r="8" />
@@ -105,7 +105,7 @@ export function PublishedArticle({ article }: { article: StoredArticle }) {
           </svg>
           {minutes} min read
         </span>
-        <span aria-hidden="true" className="text-line">|</span>
+        <span aria-hidden="true" className="hidden text-line sm:inline">|</span>
         <span>{longDate(article.createdAt)}</span>
       </p>
       <div className="mt-6 max-w-md lg:hidden">

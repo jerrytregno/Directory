@@ -24,7 +24,7 @@ export function ArticleEditor({ article, error }: { article?: StoredArticle | nu
         if (field instanceof HTMLInputElement) field.value = body.current?.innerHTML || "";
       }}
     >
-      <div className="sticky top-[72px] z-30 flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 px-3 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.04)] backdrop-blur">
+      <div className="sticky top-16 z-30 flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 px-3 py-3 shadow-[0_8px_24px_rgba(15,23,42,0.04)] backdrop-blur sm:top-[72px]">
         <Link href="/admin/article" className={buttonSecondaryClass}>
           <svg viewBox="0 0 24 24" className="mr-2 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />

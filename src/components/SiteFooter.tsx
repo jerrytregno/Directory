@@ -54,7 +54,7 @@ export function SiteFooter({ owner = false }: { owner?: boolean }) {
         </div>
       </div>
       <div className="border-t border-line/80">
-        <p className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted sm:px-6">
+        <p className="mx-auto flex w-full max-w-6xl flex-col items-start gap-3 px-4 py-4 text-xs text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
           <span>Submitting a listing is free. SaaSListingHub does not sell placement or charge a submission fee.</span>
           <a
             href="https://www.blazly.ai"
