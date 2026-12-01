@@ -1,15 +1,10 @@
-import { afterApproval } from "@/lib/article-bodies/after-approval";
-import { chooseACategory } from "@/lib/article-bodies/choose-a-category";
-import { freeOrPaid } from "@/lib/article-bodies/free-or-paid";
-import { homepageMatch } from "@/lib/article-bodies/homepage-match";
-import { saasDirectory } from "@/lib/article-bodies/saas-directory";
-import { writeTheListing } from "@/lib/article-bodies/write-the-listing";
+import { freeSaasDirectories } from "@/lib/article-bodies/free-saas-directories";
 
 export type { Article, ArticleBlock, ArticleSection } from "@/lib/article-types";
 
 export const articlesPath = "/articles";
 
-export const articles = [saasDirectory, writeTheListing, freeOrPaid, chooseACategory, afterApproval, homepageMatch];
+export const articles = [freeSaasDirectories];
 
 export function getArticle(slug: string) {
   return articles.find((article) => article.slug === slug);
