@@ -2,9 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { DevHuntHome } from "@/components/DevHuntHome";
-import { LiveBanner } from "@/components/LiveBanner";
-import { LiveBannerBar } from "@/components/LiveBannerBar";
-import { TOOLS_BASE } from "@/lib/live-banner";
 import { getSession } from "@/lib/auth";
 import { loadLaunchBoard } from "@/lib/launch-board";
 
@@ -90,11 +87,6 @@ export default function HomePage() {
                 {term}
               </a>
             ))}
-          </div>
-          <div className="mt-6">
-            <Suspense fallback={<LiveBannerBar tools={TOOLS_BASE} />}>
-              <LiveBanner />
-            </Suspense>
           </div>
         </div>
       </section>
