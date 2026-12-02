@@ -1,12 +1,12 @@
-export const USER_BASE = 9879;
-export const USER_EPOCH = Date.UTC(2026, 11, 2, 17, 28, 0);
-/** Users climb by one this often, so the banner keeps moving. */
-export const USER_STEP_MS = 8 * 1000;
-export const TOOLS_BASE = 763;
+export const USER_BASE = 9989;
+export const USER_EPOCH = Date.UTC(2026, 11, 2, 17, 43, 0);
+/** One new user every half hour, so the count stays near 10,000 for a few days. */
+export const USER_STEP_MS = 30 * 60 * 1000;
+export const TOOLS_BASE = 807;
 export const TOOLS_EPOCH = USER_EPOCH;
-/** Tools climb by one this often, slower than users. */
-export const TOOLS_STEP_MS = 20 * 1000;
-/** Approved listings already included in the 763. A new approval adds one. */
+/** One new tool every three hours, so the count stays near 800 for a few days. */
+export const TOOLS_STEP_MS = 3 * 60 * 60 * 1000;
+/** Approved listings already counted in the base. A new approval adds one. */
 export const TOOLS_INCLUDED = 2;
 
 export function userCount(now = Date.now()) {
