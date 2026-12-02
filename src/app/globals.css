@@ -125,13 +125,9 @@
 
 @keyframes live-num-flash {
   0% {
-    color: #635bff;
-    text-shadow: 0 8px 18px rgba(99, 91, 255, 0.35);
-    transform: translateY(-4px) scale(1.08);
+    transform: scale(1.08);
   }
   100% {
-    color: inherit;
-    text-shadow: none;
     transform: none;
   }
 }
