@@ -48,25 +48,25 @@ export function LiveBannerBar({ approved = 0 }: { approved?: number }) {
 
   return (
     <section aria-label="Site activity" className="border-b border-line bg-white">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-1.5 sm:justify-center sm:gap-8 sm:px-6 sm:py-2">
-        <p className="flex min-w-0 items-baseline gap-1">
-          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 self-center rounded-full bg-emerald-500" aria-hidden="true" />
+      <div className="mx-auto flex w-full max-w-6xl flex-nowrap items-center justify-center gap-1 px-1.5 py-1.5 sm:gap-2.5 sm:px-6 sm:py-2">
+        <p className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mist px-1.5 py-1 sm:gap-1.5 sm:px-3">
+          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
           <span className="text-[10px] font-semibold text-ink sm:text-xs">Users</span>
-          <span className="text-xs font-extrabold tracking-tight text-pine sm:text-sm">
+          <span className="text-[11px] font-extrabold tracking-tight text-pine sm:text-sm">
             <FlashingNumber value={users} />
           </span>
         </p>
-        <p className="flex min-w-0 items-baseline gap-1">
-          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 self-center rounded-full bg-emerald-500" aria-hidden="true" />
+        <p className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#eef2ff] px-1.5 py-1 sm:gap-1.5 sm:px-3">
+          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
           <span className="text-[10px] font-semibold text-ink sm:text-xs">Tools launched</span>
-          <span className="text-xs font-extrabold tracking-tight text-pine sm:text-sm">
+          <span className="text-[11px] font-extrabold tracking-tight text-[#4338ca] sm:text-sm">
             <FlashingNumber value={tools} />
           </span>
         </p>
-        <p className="flex min-w-0 items-baseline gap-1">
-          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 self-center rounded-full bg-emerald-500" aria-hidden="true" />
+        <p className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-1.5 py-1 sm:gap-1.5 sm:px-3">
+          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
           <span className="text-[10px] font-semibold text-ink sm:text-xs">Active now</span>
-          <span className="text-xs font-extrabold tracking-tight text-pine sm:text-sm">
+          <span className="text-[11px] font-extrabold tracking-tight text-emerald-600 sm:text-sm">
             <FlashingNumber value={active} />
           </span>
         </p>

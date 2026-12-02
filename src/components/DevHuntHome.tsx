@@ -113,7 +113,7 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
 
   return (
     <>
-      <div className="mt-8 flex max-w-full flex-wrap gap-2">
+      <div className="mt-4 flex max-w-full flex-wrap gap-2">
         {filters.map((item) => {
           const on = filter === item.id;
           return (

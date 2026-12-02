@@ -32,7 +32,7 @@ async function HomeListings() {
 function BoardFallback() {
   return (
     <div aria-hidden="true">
-      <div className="mt-8 h-9" />
+      <div className="mt-4 h-9" />
       <div className="mt-8 h-8 w-64 rounded-lg bg-line" />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 3 }, (_, index) => (
@@ -46,7 +46,7 @@ function BoardFallback() {
 export default function HomePage() {
   return (
     <>
-      <section className="relative w-full overflow-hidden px-4 pb-8 pt-16 sm:px-8 lg:px-10 lg:pt-20">
+      <section className="relative w-full overflow-hidden px-4 pb-2 pt-16 sm:px-8 lg:px-10 lg:pt-20">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,_#eef2ff_0%,_transparent_70%)]" />
         <div className="relative mx-auto w-full">
           <h1 className="mx-auto max-w-3xl text-balance text-center text-[1.7rem] font-extrabold leading-[1.15] tracking-[-0.045em] text-ink sm:text-4xl lg:max-w-none lg:whitespace-nowrap lg:text-[clamp(1.7rem,2.7vw,3rem)] lg:leading-none">
@@ -79,14 +79,6 @@ export default function HomePage() {
           <Suspense fallback={<LaunchProductLink href="/submit" />}>
             <LaunchProduct />
           </Suspense>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span className="text-muted">Try</span>
-            {["AI", "Marketing", "SEO", "Open Source", "Design"].map((term) => (
-              <a key={term} href={`/search?q=${encodeURIComponent(term)}`} className="rounded-full bg-mist px-3 py-1 font-medium text-pine transition hover:bg-pine hover:text-white">
-                {term}
-              </a>
-            ))}
           </div>
         </div>
       </section>
