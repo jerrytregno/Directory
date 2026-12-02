@@ -27,6 +27,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className={sans.variable}>
+      <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NGGSL6RT" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col overflow-x-hidden antialiased">
         <SiteHeader user={session ? { name: session.name, email: session.email, role: session.role } : null} />
         <SignInPrompt config={getFirebaseConfig()} signedIn={Boolean(session)} />
