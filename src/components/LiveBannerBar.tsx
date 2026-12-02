@@ -40,15 +40,15 @@ function Stat({
   washClass: string;
 }) {
   return (
-    <article className={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl px-2 pb-3 pt-3.5 text-center shadow-[0_14px_30px_rgba(17,24,39,0.07)] ring-1 ring-black/5 sm:px-5 sm:pb-5 sm:pt-5 sm:text-left ${washClass}`}>
+    <article className={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl px-2.5 pb-3 pt-3.5 text-center shadow-[0_12px_28px_rgba(17,24,39,0.07)] ring-1 ring-black/5 sm:px-5 sm:pb-4 sm:pt-4 ${washClass}`}>
       <span className={`absolute inset-x-0 top-0 h-1 ${accentClass}`} />
-      <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-2.5">
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white shadow-[0_4px_10px_rgba(17,24,39,0.06)] ring-1 ring-black/5 ${iconClass}`} aria-hidden="true">
+      <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:justify-center sm:gap-2">
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_6px_rgba(17,24,39,0.06)] ring-1 ring-black/5 ${iconClass}`} aria-hidden="true">
           {icon}
         </span>
-        <p className={`text-[10px] font-semibold leading-tight sm:text-[13px] ${labelClass}`}>{label}</p>
+        <p className={`text-[11px] font-semibold leading-tight sm:text-sm ${labelClass}`}>{label}</p>
       </div>
-      <p className={`mt-2.5 text-[1.55rem] font-black leading-none tracking-[-0.05em] sm:mt-4 sm:text-[2.65rem] ${numberClass}`}>
+      <p className={`mt-2 text-2xl font-black leading-none tracking-[-0.04em] sm:mt-3 sm:text-4xl ${numberClass}`}>
         <FlashingNumber value={value} />
       </p>
     </article>
@@ -78,10 +78,10 @@ export function LiveBannerBar({ tools }: { tools: number }) {
   }, []);
 
   return (
-    <section aria-label="Site activity" className="px-3 pt-3 sm:px-6">
-      <div className="live-frame mx-auto max-w-6xl rounded-[28px] p-px shadow-[0_22px_50px_rgba(67,56,202,0.16)]">
-        <div className="live-tray relative z-[1] rounded-[27px] px-2 py-2 sm:px-3 sm:py-3">
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
+    <section aria-label="Site activity" className="flex justify-center">
+      <div className="live-frame w-full max-w-3xl rounded-[26px] p-px shadow-[0_16px_36px_rgba(67,56,202,0.14)]">
+        <div className="live-tray relative z-[1] rounded-[25px] px-2 py-2 sm:px-3 sm:py-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
           <Stat
             label="Users"
             value={users}
@@ -91,7 +91,7 @@ export function LiveBannerBar({ tools }: { tools: number }) {
             washClass="bg-[linear-gradient(180deg,#f4f2ff_0%,#ffffff_72%)]"
             iconClass="text-pine"
             icon={
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="9" cy="8" r="2.4" />
                 <path d="M4.5 17.5c.7-2.2 2.4-3.3 4.5-3.3s3.8 1.1 4.5 3.3" strokeLinecap="round" />
                 <circle cx="16" cy="9" r="1.8" />
@@ -108,7 +108,7 @@ export function LiveBannerBar({ tools }: { tools: number }) {
             washClass="bg-[linear-gradient(180deg,#eef2ff_0%,#ffffff_72%)]"
             iconClass="text-[#4338ca]"
             icon={
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" />
                 <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
                 <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
