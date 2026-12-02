@@ -80,12 +80,6 @@ function ProductCard({ tool }: { tool: RankedLaunch }) {
   );
 }
 
-const stats = [
-  { label: "Total impressions", value: "184.6K", note: "+286 today" },
-  { label: "Number of users", value: "18,400", note: "+126 this week" },
-  { label: "Tools launched", value: "263", note: "+9 this week" },
-];
-
 const filters = [
   { id: "all", label: "All", tags: [] as string[] },
   { id: "ai", label: "AI Tools", tags: ["AI", "AI Agents", "AI Coding"] },
@@ -103,21 +97,6 @@ const sorts = [
   { id: "newest", label: "Newest" },
   { id: "trending", label: "Trending" },
 ] as const;
-
-export function HomeStats() {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      {stats.map((stat) => (
-        <div key={stat.label} className="rounded-2xl border border-line bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-pine/20 hover:shadow-[0_16px_36px_rgba(99,91,255,0.1)]">
-          <span className="mb-3 block h-1 w-8 rounded-full bg-pine" />
-          <p className="text-sm font-medium text-muted">{stat.label}</p>
-          <p className="mt-2 text-3xl font-extrabold tracking-tight text-ink">{stat.value}</p>
-          <p className="mt-1 text-xs font-medium text-pine">{stat.note}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
   hrefTools = launches;

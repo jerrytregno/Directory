@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { DevHuntHome, HomeStats } from "@/components/DevHuntHome";
+import { DevHuntHome } from "@/components/DevHuntHome";
 import { getSession } from "@/lib/auth";
 import { loadLaunchBoard } from "@/lib/launch-board";
 
@@ -91,7 +91,6 @@ export default function HomePage() {
         </div>
       </section>
       <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-        <HomeStats />
         <Suspense fallback={<BoardFallback />}>
           <HomeListings />
         </Suspense>

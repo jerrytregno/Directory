@@ -76,6 +76,15 @@ const loadApproved = cache(async () => {
   return listings.filter((listing) => !isSampleListing(listing));
 });
 
+export const approvedListingCount = cache(async () => {
+  try {
+    const listings = await loadApproved();
+    return listings.length;
+  } catch {
+    return 0;
+  }
+});
+
 const loadRatings = cache(async () => {
   try {
     return await loadPublishedRatingMap();
