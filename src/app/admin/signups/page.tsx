@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Pagination } from "@/components/Pagination";
 import { signupsAdminUnlocked } from "@/lib/actions/signups-admin";
-import { listSignups, type SignupRecord } from "@/lib/signups";
+import type { SignupRecord } from "@/lib/signups";
 import { buttonClass, inputClass } from "@/lib/styles";
 import { formatDate, listingPath, parsePage } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Signups", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 const PAGE_SIZE = 25;
 
@@ -32,10 +33,13 @@ export default async function AdminSignupsPage({
   let loadError = "";
   let signups: SignupRecord[] = [];
   try {
+    const { listSignups } = await import("@/lib/signups");
     signups = await listSignups();
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not load signups.";
-    loadError = message.includes("PRIVATE KEY") ? "Could not read the Firebase service account." : message;
+    loadError = /PRIVATE KEY|FIREBASE_SERVICE_ACCOUNT|firebase-admin|Cannot find module/i.test(message)
+      ? "Signups could not be loaded. Add FIREBASE_SERVICE_ACCOUNT to the hosting environment."
+      : message;
   }
 
   const filtered = signups.filter((user) => matchesProvider(user, provider) && (!query || matchesQuery(user, query)));

@@ -1,5 +1,3 @@
-import { getAdminAuth } from "@/lib/firebase-admin";
-
 export type SignupRecord = {
   id: string;
   name: string;
@@ -32,6 +30,7 @@ function providerLabel(id: string) {
 export async function listSignups() {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.users;
 
+  const { getAdminAuth } = await import("@/lib/firebase-admin");
   const auth = getAdminAuth();
   const users: SignupRecord[] = [];
   let pageToken: string | undefined;
