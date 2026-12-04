@@ -46,30 +46,24 @@ export function LiveBannerBar({ approved = 0 }: { approved?: number }) {
     };
   }, [approved]);
 
+  const stats = [
+    { label: "Users", value: users },
+    { label: "Tools launched", value: tools },
+    { label: "Active now", value: active },
+  ];
+
   return (
     <section aria-label="Site activity" className="border-b border-line bg-white">
-      <div className="mx-auto flex w-full max-w-6xl flex-nowrap items-center justify-center gap-1 px-1.5 py-1.5 sm:gap-2.5 sm:px-6 sm:py-2">
-        <p className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mist px-1.5 py-1 sm:gap-1.5 sm:px-3">
-          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-          <span className="text-[10px] font-semibold text-ink sm:text-xs">Users</span>
-          <span className="text-[11px] font-extrabold tracking-tight text-pine sm:text-sm">
-            <FlashingNumber value={users} />
-          </span>
-        </p>
-        <p className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#eef2ff] px-1.5 py-1 sm:gap-1.5 sm:px-3">
-          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-          <span className="text-[10px] font-semibold text-ink sm:text-xs">Tools launched</span>
-          <span className="text-[11px] font-extrabold tracking-tight text-[#4338ca] sm:text-sm">
-            <FlashingNumber value={tools} />
-          </span>
-        </p>
-        <p className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-1.5 py-1 sm:gap-1.5 sm:px-3">
-          <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-          <span className="text-[10px] font-semibold text-ink sm:text-xs">Active now</span>
-          <span className="text-[11px] font-extrabold tracking-tight text-emerald-600 sm:text-sm">
-            <FlashingNumber value={active} />
-          </span>
-        </p>
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-2 px-4 py-3 sm:gap-x-16 sm:px-6 md:gap-x-24">
+        {stats.map((stat) => (
+          <p key={stat.label} className="flex items-center gap-2 whitespace-nowrap text-sm text-muted">
+            <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span>{stat.label}</span>
+            <span className="font-semibold text-ink">
+              <FlashingNumber value={stat.value} />
+            </span>
+          </p>
+        ))}
       </div>
     </section>
   );

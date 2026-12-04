@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = (await headers()).get("x-pathname") ?? "";
-  if (pathname.startsWith("/admin/article")) return children;
+  if (pathname.startsWith("/admin/article") || pathname.startsWith("/admin/signups")) return children;
 
   const session = await getSession();
   const unlocked = session?.role === "admin";

@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
+  serverExternalPackages: ["firebase-admin"],
   async redirects() {
     return [
       { source: "/explore", destination: "/categories", permanent: false },
