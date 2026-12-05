@@ -18,7 +18,7 @@ const sans = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "SaaSListingHub — AI Tools & Business Directory",
+    default: "SaaSListingHub AI Tools & Business Directory",
     template: "%s · SaaSListingHub",
   },
   description:

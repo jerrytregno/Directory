@@ -11,7 +11,7 @@ export default async function EditArticlePage({
 }) {
   const { id } = await params;
   const { error } = await searchParams;
-  const article = getStoredArticle(id);
+  const article = await getStoredArticle(id);
   if (!article) notFound();
   return <ArticleEditor article={article} error={error} />;
 }

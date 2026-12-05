@@ -3,11 +3,13 @@ import { Logo } from "@/components/Logo";
 
 const directory = [
   { href: "/submit", label: "Submit a listing" },
+  { href: "/best-saas-directories", label: "Best SaaS directories" },
   { href: "/articles", label: "Articles" },
 ];
 
 const ownerDirectory = [
   { href: "/admin/submit", label: "Submit a listing" },
+  { href: "/best-saas-directories", label: "Best SaaS directories" },
   { href: "/articles", label: "Articles" },
 ];
 

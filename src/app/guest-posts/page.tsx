@@ -103,8 +103,8 @@ export default async function GuestPostsPage({
   );
 }
 
-function PopularArticle() {
-  const article = listArticleCards()[0];
+async function PopularArticle() {
+  const article = (await listArticleCards())[0];
   if (!article) return null;
   return (
     <section className="mt-10 rounded-2xl border border-line bg-white p-6">

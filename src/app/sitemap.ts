@@ -7,18 +7,20 @@ import { publicSiteUrl } from "@/lib/utils";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = publicSiteUrl();
-  const [listings, categories, posts] = await Promise.all([
+  const [listings, categories, posts, articles] = await Promise.all([
     getSitemapListings(),
     getCategories(),
     getPublishedGuestPosts(),
+    listStoredArticles(),
   ]);
 
   return [
     { url: base, changeFrequency: "daily", priority: 1 },
     { url: `${base}/categories`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/guest-posts`, changeFrequency: "daily", priority: 0.7 },
+    { url: `${base}/best-saas-directories`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}${articlesPath}`, changeFrequency: "weekly", priority: 0.8 },
-    ...listStoredArticles().map((article) => ({
+    ...articles.map((article) => ({
       url: `${base}${articlesPath}/${article.slug}`,
       changeFrequency: "monthly" as const,
       priority: 0.7,

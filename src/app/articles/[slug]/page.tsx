@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const article = getStoredArticleBySlug(slug);
+  const article = await getStoredArticleBySlug(slug);
   if (!article) return {};
   const path = `/articles/${article.slug}`;
   const title = article.titleTag || article.metaTitle;
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = getStoredArticleBySlug(slug);
+  const article = await getStoredArticleBySlug(slug);
   if (!article) notFound();
 
   const jsonLd = {

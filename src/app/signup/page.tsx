@@ -43,7 +43,11 @@ export default async function SignupPage({
   return (
     <AuthShell
       title="Create an account"
-      lede="Accounts are free. You only need one to submit a listing."
+      lede={
+        nextPath === "/best-saas-directories"
+          ? "Create a free account to download the Excel list. The email is saved with your account."
+          : "Accounts are free. You only need one to submit a listing."
+      }
       footer={
         <>
           Already have an account?{" "}

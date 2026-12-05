@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { SignJWT, jwtVerify } from "jose";
 import { defaultArticleAuthor } from "@/lib/article-author";
 import { deleteStoredArticle, saveStoredArticle, slugifyTitle } from "@/lib/article-store";
-import { savePublicImage } from "@/lib/uploads";
+import { saveArticleImage } from "@/lib/article-images";
 
 const COOKIE = "article_admin";
 
@@ -55,7 +55,8 @@ function requireUnlocked() {
 
 function existingAuthorImage(formData: FormData) {
   const current = String(formData.get("existingAuthorImage") || "").trim();
-  return current.startsWith("/") ? current : defaultArticleAuthor.image;
+  if (current.startsWith("/") || current.startsWith("https://")) return current;
+  return defaultArticleAuthor.image;
 }
 
 export async function publishArticle(formData: FormData) {
@@ -63,14 +64,14 @@ export async function publishArticle(formData: FormData) {
   const id = String(formData.get("id") || "") || undefined;
   const back = id ? `/admin/article/${id}` : "/admin/article/new";
   const uploaded = formData.get("authorImage");
-  let authorImage = existingAuthorImage(formData);
-  if (uploaded instanceof File && uploaded.size > 0) {
-    const saved = await savePublicImage(uploaded, "Author photo");
-    if (saved.error || !saved.url) redirect(`${back}?error=${encodeURIComponent(saved.error || "Add an author photo.")}`);
-    authorImage = saved.url;
-  }
   try {
-    const saved = saveStoredArticle({
+    let authorImage = existingAuthorImage(formData);
+    if (uploaded instanceof File && uploaded.size > 0) {
+      const saved = await saveArticleImage(uploaded);
+      if (saved.error || !saved.url) throw new Error(saved.error || "Add an author photo.");
+      authorImage = saved.url;
+    }
+    const saved = await saveStoredArticle({
       id,
       slug: slugifyTitle(String(formData.get("slug") || "")),
       metaTitle: String(formData.get("metaTitle") || ""),
@@ -94,7 +95,7 @@ export async function removeArticle(formData: FormData) {
   await requireUnlocked();
   const id = String(formData.get("id") || "");
   const slug = String(formData.get("slug") || "");
-  if (id) deleteStoredArticle(id);
+  if (id) await deleteStoredArticle(id);
   revalidatePath("/");
   revalidatePath("/articles");
   if (slug) revalidatePath(`/articles/${slug}`);

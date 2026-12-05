@@ -148,6 +148,7 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
   const links = [
     { href: "/", label: "Explore" },
     { href: user?.role === "admin" ? "/admin/submit" : "/submit", label: "Submit Website" },
+    { href: "/best-saas-directories", label: "Best SaaS directories" },
     { href: articlesPath, label: "Articles" },
   ];
 

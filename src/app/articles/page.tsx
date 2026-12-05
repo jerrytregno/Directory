@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   description: "Practical guides on submitting a SaaS product, writing a listing, and what to do after it is approved.",
 };
 
-export default function ArticlesPage() {
-  const articles = listArticleCards();
+export default async function ArticlesPage() {
+  const articles = await listArticleCards();
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <p className="text-sm font-semibold uppercase tracking-[0.16em] text-pine">Articles</p>

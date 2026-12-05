@@ -2,8 +2,8 @@ import Link from "next/link";
 import { removeArticle } from "@/lib/actions/article-admin";
 import { listStoredArticles, shortDate } from "@/lib/article-store";
 
-export default function ArticleAdminPage() {
-  const articles = listStoredArticles();
+export default async function ArticleAdminPage() {
+  const articles = await listStoredArticles();
 
   return (
     <div className="w-full">

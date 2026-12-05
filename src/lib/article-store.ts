@@ -3,6 +3,7 @@ import path from "node:path";
 import { defaultArticleAuthor } from "@/lib/article-author";
 import { articles as seedArticles } from "@/lib/articles";
 import type { Article, ArticleBlock } from "@/lib/article-types";
+import { getAdminDb } from "@/lib/firebase-admin";
 
 export { defaultArticleAuthor };
 
@@ -20,6 +21,7 @@ export type StoredArticle = {
 };
 
 const filePath = path.join(process.cwd(), "data", "published-articles.json");
+const COLLECTION = "publishedArticles";
 
 function escapeHtml(value: string) {
   return value
@@ -60,41 +62,63 @@ function seedRecord(article: Article): StoredArticle {
   };
 }
 
+function acceptableImage(value: string) {
+  return value.startsWith("/") || value.startsWith("https://");
+}
+
 function withAuthor(article: StoredArticle): StoredArticle {
   const image = article.authorImage?.trim();
   return {
     ...article,
     authorName: article.authorName?.trim() || defaultArticleAuthor.name,
-    authorImage: image?.startsWith("/") ? image : defaultArticleAuthor.image,
+    authorImage: image && acceptableImage(image) ? image : defaultArticleAuthor.image,
   };
 }
 
-function readFile(): StoredArticle[] {
-  if (!fs.existsSync(filePath)) {
-    const seeded = seedArticles.map(seedRecord);
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    fs.writeFileSync(filePath, JSON.stringify(seeded, null, 2));
-    return seeded;
+function readBundled(): StoredArticle[] {
+  try {
+    if (!fs.existsSync(filePath)) return seedArticles.map(seedRecord);
+    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as StoredArticle[];
+    return Array.isArray(parsed) ? parsed.map(withAuthor) : [];
+  } catch {
+    return seedArticles.map(seedRecord);
   }
-  const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as StoredArticle[];
-  return Array.isArray(parsed) ? parsed.map(withAuthor) : [];
 }
 
-function writeFile(articles: StoredArticle[]) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(articles, null, 2));
+function isStoredArticle(value: unknown): value is StoredArticle {
+  if (!value || typeof value !== "object") return false;
+  const article = value as StoredArticle;
+  return typeof article.id === "string" && typeof article.slug === "string" && typeof article.metaTitle === "string" && typeof article.contentHtml === "string";
 }
 
-export function listStoredArticles() {
-  return readFile().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+async function readRemote() {
+  const snap = await getAdminDb().collection(COLLECTION).get();
+  return snap.docs.map((item) => item.data() as Partial<StoredArticle> & { deleted?: boolean });
 }
 
-export function getStoredArticle(id: string) {
-  return readFile().find((article) => article.id === id) ?? null;
+async function readArticles() {
+  const byId = new Map(readBundled().map((article) => [article.id, article]));
+  for (const item of await readRemote()) {
+    if (!item.id) continue;
+    if (item.deleted) {
+      byId.delete(item.id);
+      continue;
+    }
+    if (isStoredArticle(item)) byId.set(item.id, withAuthor(item));
+  }
+  return [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export function getStoredArticleBySlug(slug: string) {
-  return readFile().find((article) => article.slug === slug) ?? null;
+export async function listStoredArticles() {
+  return readArticles();
+}
+
+export async function getStoredArticle(id: string) {
+  return (await readArticles()).find((article) => article.id === id) ?? null;
+}
+
+export async function getStoredArticleBySlug(slug: string) {
+  return (await readArticles()).find((article) => article.slug === slug) ?? null;
 }
 
 export function plainText(html: string) {
@@ -121,8 +145,8 @@ export function longDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
 
-export function listArticleCards() {
-  return listStoredArticles().map((article) => ({
+export async function listArticleCards() {
+  return (await listStoredArticles()).map((article) => ({
     slug: article.slug,
     title: article.metaTitle,
     description: article.description,
@@ -156,7 +180,7 @@ export function sanitizeArticleHtml(html: string) {
     .replace(/javascript:/gi, "");
 }
 
-export function saveStoredArticle(input: {
+export async function saveStoredArticle(input: {
   id?: string;
   slug: string;
   metaTitle: string;
@@ -166,14 +190,14 @@ export function saveStoredArticle(input: {
   authorName: string;
   authorImage: string;
 }) {
-  const articles = readFile();
+  const articles = await readArticles();
   const slug = slugifyTitle(input.slug);
   if (!slug) throw new Error("Add a URL slug.");
   if (!input.metaTitle.trim()) throw new Error("Add a meta title.");
   const authorName = input.authorName.trim();
   if (authorName.length < 2) throw new Error("Add the author's name.");
   const authorImage = input.authorImage.trim();
-  if (!authorImage.startsWith("/")) throw new Error("Add an author photo.");
+  if (!acceptableImage(authorImage)) throw new Error("Add an author photo.");
   const duplicate = articles.find((article) => article.slug === slug && article.id !== input.id);
   if (duplicate) throw new Error("That URL slug is already used.");
   const now = new Date().toISOString();
@@ -189,11 +213,11 @@ export function saveStoredArticle(input: {
     createdAt: articles.find((article) => article.id === input.id)?.createdAt ?? now,
     updatedAt: now,
   };
-  const without = articles.filter((article) => article.id !== next.id);
-  writeFile([next, ...without]);
+  await getAdminDb().collection(COLLECTION).doc(next.id).set({ ...next, deleted: false });
   return next;
 }
 
-export function deleteStoredArticle(id: string) {
-  writeFile(readFile().filter((article) => article.id !== id));
+export async function deleteStoredArticle(id: string) {
+  if (!id) return;
+  await getAdminDb().collection(COLLECTION).doc(id).set({ id, deleted: true, updatedAt: new Date().toISOString() }, { merge: true });
 }

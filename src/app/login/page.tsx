@@ -43,7 +43,11 @@ export default async function LoginPage({
   return (
     <AuthShell
       title="Log in"
-      lede="Use your SaaSListingHub account to submit and manage listings."
+      lede={
+        nextPath === "/best-saas-directories"
+          ? "Log in to download the Excel list. The email on this account is saved when you download."
+          : "Use your SaaSListingHub account to submit and manage listings."
+      }
       footer={
         <>
           New to SaaSListingHub?{" "}
