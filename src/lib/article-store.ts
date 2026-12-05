@@ -66,10 +66,18 @@ function acceptableImage(value: string) {
   return value.startsWith("/") || value.startsWith("https://");
 }
 
+function normalizeArticleHtml(html: string) {
+  let next = html.trim();
+  const wrapped = next.match(/^<div\b[^>]*>([\s\S]*)<\/div>$/i);
+  if (wrapped) next = wrapped[1].trim();
+  return next.replace(/\sstyle=(?:"[^"]*"|'[^']*')/gi, "");
+}
+
 function withAuthor(article: StoredArticle): StoredArticle {
   const image = article.authorImage?.trim();
   return {
     ...article,
+    contentHtml: normalizeArticleHtml(article.contentHtml || ""),
     authorName: article.authorName?.trim() || defaultArticleAuthor.name,
     authorImage: image && acceptableImage(image) ? image : defaultArticleAuthor.image,
   };
@@ -174,7 +182,7 @@ export function slugifyTitle(value: string) {
 }
 
 export function sanitizeArticleHtml(html: string) {
-  return html
+  return normalizeArticleHtml(html)
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
     .replace(/\son\w+=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/javascript:/gi, "");

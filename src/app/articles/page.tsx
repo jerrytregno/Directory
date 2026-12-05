@@ -19,7 +19,11 @@ export default async function ArticlesPage() {
         Choose a directory, write a listing people can understand, and keep the page accurate after it is approved.
       </p>
       <div className="mt-8">
-        <ArticleCardGrid items={articles} />
+        {articles.length > 0 ? (
+          <ArticleCardGrid items={articles} />
+        ) : (
+          <p className="rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-sm text-muted">No articles yet.</p>
+        )}
       </div>
     </div>
   );

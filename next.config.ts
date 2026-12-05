@@ -7,7 +7,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/explore", destination: "/categories", permanent: false },
-      { source: "/articles/how-to-rank-on-google", destination: "/articles/free-saas-directories-backlinks-2026", permanent: false },
+      { source: "/articles/how-to-rank-on-google", destination: "/articles", permanent: false },
+      { source: "/articles/free-saas-directories-backlinks-2026", destination: "/articles", permanent: false },
     ];
   },
   experimental: {
