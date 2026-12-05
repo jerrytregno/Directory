@@ -88,7 +88,7 @@ export default async function GuestArticlePage({ params }: { params: Promise<{ s
   };
 
   return (
-    <article className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+    <article className="blog-post mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Link href="/guest-posts" className="text-sm font-semibold text-pine hover:underline">
         Back to Guest Posts

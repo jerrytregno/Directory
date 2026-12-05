@@ -45,6 +45,13 @@
   }
 }
 
+.blog-post,
+.blog-post :is(h1, h2, h3),
+.article-body,
+.article-body :is(h1, h2, h3) {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
 .article-body {
   overflow-wrap: break-word;
   font-size: 1.05rem;

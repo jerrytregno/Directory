@@ -78,7 +78,7 @@ export function PublishedArticle({ article }: { article: StoredArticle }) {
   const author = authorOf(article);
 
   return (
-      <article className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-14">
+      <article className="blog-post mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-14">
       <Link href={articlesPath} className={buttonSecondaryClass}>
         <svg viewBox="0 0 24 24" className="mr-2 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
