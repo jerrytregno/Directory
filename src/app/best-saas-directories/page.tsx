@@ -72,7 +72,6 @@ export default async function BestSaasDirectoriesPage({
             </>
           )}
         </div>
-        {session ? <p className="mt-3 text-sm text-muted">Signed in as {session.email}. That email is stored when the file downloads.</p> : null}
       </section>
 
       <section className="mt-12">
