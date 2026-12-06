@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { initializeApp, getApps } from "firebase/app";
-import { GoogleAuthProvider, getAuth, signInWithPopup, type User } from "firebase/auth";
+import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, type Auth, type User } from "firebase/auth";
 import { completeGoogleLogin } from "@/lib/actions/auth";
 import type { FirebaseWebConfig } from "@/lib/firebase-config";
 import { Notice } from "@/components/Notice";
@@ -153,12 +153,33 @@ export function cancelGooglePrompt() {
   }
 }
 
+function watchNextUser(auth: Auth) {
+  let unsubscribe = () => {};
+  const user = new Promise<User>((resolve) => {
+    let first = true;
+    unsubscribe = onAuthStateChanged(auth, (next) => {
+      if (first) {
+        first = false;
+        return;
+      }
+      if (!next) return;
+      resolve(next);
+    });
+  });
+  return { user, stop: () => unsubscribe() };
+}
+
 async function completeWithPopup(config: FirebaseWebConfig, nextPath: string) {
   const auth = getAuth(authApp(config));
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-  const result = await signInWithPopup(auth, provider);
-  return publishSession(result.user, nextPath);
+  const nextUser = watchNextUser(auth);
+  try {
+    const user = await Promise.race([signInWithPopup(auth, provider).then((result) => result.user), nextUser.user]);
+    return publishSession(user, nextPath);
+  } finally {
+    nextUser.stop();
+  }
 }
 
 export async function startGoogleSignIn(config: FirebaseWebConfig, nextPath: string) {

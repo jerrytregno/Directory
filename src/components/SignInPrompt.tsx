@@ -62,10 +62,10 @@ export function SignInPrompt({ config, signedIn }: { config: FirebaseWebConfig; 
 
   if (signedIn || !open) return null;
 
+  if (pending) return null;
+
   return createPortal(
-    <>
-      {pending ? null : (
-        <div role="dialog" aria-labelledby="sign-in-prompt-title" className="fixed bottom-5 right-5 z-[70] w-[min(100%-2.5rem,22rem)] overflow-hidden rounded-2xl border border-[#d7e6fb] bg-white shadow-[0_18px_50px_rgba(67,56,202,0.16)]">
+    <div role="dialog" aria-labelledby="sign-in-prompt-title" className="fixed bottom-5 right-5 z-[70] w-[min(100%-2.5rem,22rem)] overflow-hidden rounded-2xl border border-[#d7e6fb] bg-white shadow-[0_18px_50px_rgba(67,56,202,0.16)]">
           <div className="h-1.5 bg-gradient-to-r from-[#4285F4] via-pine to-[#34A853]" />
           <div className="p-4">
             <div className="flex items-start gap-3">
@@ -102,37 +102,7 @@ export function SignInPrompt({ config, signedIn }: { config: FirebaseWebConfig; 
               </button>
             </div>
           </div>
-        </div>
-      )}
-      {pending ? (
-        <div className="fixed inset-0 z-[80] grid place-items-center bg-[#0b1220]/45 p-4">
-          <div role="dialog" aria-labelledby="google-signup-title" className="w-full max-w-sm overflow-hidden rounded-3xl border border-[#d7e6fb] bg-white shadow-[0_24px_80px_rgba(15,23,42,0.28)]">
-            <div className="h-1.5 bg-gradient-to-r from-[#4285F4] via-pine to-[#34A853]" />
-            <div className="p-5">
-              <p id="google-signup-title" className="text-base font-semibold text-ink">
-                Sign up with Google
-              </p>
-              <p className="mt-2 text-sm leading-6 text-muted">
-                Choose your Google account in the window that opened. Your free account is created here when you continue.
-              </p>
-              {error ? <p className="mt-3 text-sm text-rose">{error}</p> : null}
-              <div className="mt-5 flex justify-end">
-                <button
-                  type="button"
-                  className="inline-flex h-9 items-center rounded-full px-3 text-sm font-semibold text-muted hover:bg-sand hover:text-ink"
-                  onClick={() => {
-                    cancelGooglePrompt();
-                    setPending(false);
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </>,
+    </div>,
     document.body,
   );
 }
