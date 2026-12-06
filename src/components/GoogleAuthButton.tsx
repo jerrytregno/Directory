@@ -10,7 +10,7 @@ import { buttonSecondaryClass } from "@/lib/styles";
 
 function googleMessage(code: string) {
   if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return "";
-  if (code === "auth/popup-blocked") return "Allow pop-ups for this site, then try Google again.";
+  if (code === "auth/popup-blocked") return "The browser blocked the sign-in window. Allow pop-ups for this site, then try again.";
   if (code === "auth/operation-not-allowed") return "Google sign-in is not enabled for this project yet.";
   if (code === "auth/unauthorized-domain") return "Add this site as an authorized domain in Firebase Authentication.";
   if (code === "auth/account-exists-with-different-credential") {
@@ -42,21 +42,55 @@ type PopupHandoff = {
 };
 
 let popupHandoff: PopupHandoff | null = null;
+const windowModeKey = "blazly-google-window";
 
 function isAuthUrl(href: string) {
   return /firebaseapp\.com|web\.app|googleapis\.com|accounts\.google\.com|\/__\/auth\//.test(href);
 }
 
-function armAuthPopup() {
-  if (popupHandoff && !popupHandoff.popup.closed) return;
+function usableWindow(win: Window | null): win is Window {
+  return Boolean(win && !win.closed);
+}
+
+function openSignInWindow() {
   const width = 480;
   const height = 640;
   const left = Math.round(Math.max(window.screenX + (window.outerWidth - width) / 2, 0));
   const top = Math.round(Math.max(window.screenY + (window.outerHeight - height) / 2, 0));
   const features = `popup=yes,width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`;
-  // Chrome turns Firebase's later window.open into a new tab. Open the popup
-  // during the click, then send Google's sign-in page into this same window.
-  const popup = window.open("about:blank", "blazly-google-signin", features);
+  const popupsAllowed = sessionStorage.getItem(windowModeKey) !== "tab";
+  if (popupsAllowed) {
+    const popup = window.open("about:blank", "blazly-google-signin", features);
+    if (usableWindow(popup)) {
+      sessionStorage.setItem(windowModeKey, "popup");
+      return popup;
+    }
+  }
+  const tab = window.open("about:blank", "blazly-google-tab");
+  if (usableWindow(tab)) {
+    sessionStorage.setItem(windowModeKey, "tab");
+    return tab;
+  }
+  const link = document.createElement("a");
+  link.href = "about:blank";
+  link.target = "blazly-google-tab";
+  link.rel = "opener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  const named = window.open("", "blazly-google-tab");
+  if (usableWindow(named)) {
+    sessionStorage.setItem(windowModeKey, "tab");
+    return named;
+  }
+  return null;
+}
+
+function armAuthPopup() {
+  if (popupHandoff && !popupHandoff.popup.closed) return;
+  // Open during the click so Chrome keeps it a popup. If pop-ups are blocked,
+  // open a normal tab instead and send Google's sign-in page there.
+  const popup = openSignInWindow();
   if (!popup) return;
 
   const nativeOpen = window.open.bind(window);
@@ -79,7 +113,11 @@ function armAuthPopup() {
       try {
         popup.location.href = href;
       } catch {
-        /* Keep the already-open popup instead of opening a second tab. */
+        const opened = nativeOpen(href, "_blank");
+        if (usableWindow(opened)) {
+          handoff.popup = opened;
+          return opened;
+        }
       }
     }
     try {
@@ -96,9 +134,8 @@ function releaseUnusedAuthPopup() {
   if (!handoff) return;
   popupHandoff = null;
   handoff.restore();
-  if (handoff.handedOff || handoff.popup.closed) return;
   try {
-    handoff.popup.close();
+    if (!handoff.popup.closed) handoff.popup.close();
   } catch {
     /* The popup was already closed. */
   }

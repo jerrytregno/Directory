@@ -30,26 +30,37 @@ export function SignInPrompt({ config, signedIn }: { config: FirebaseWebConfig; 
     setOpen(false);
   }
 
+  function finishSignUp() {
+    sessionStorage.setItem(dismissedKey, "dismissed");
+    setPending(false);
+    setOpen(false);
+  }
+
   async function signUpWithGoogle() {
     setError("");
     setPending(true);
     try {
       const message = await startGoogleSignIn(config, pathname || "/");
-      if (message) setError(message);
+      if (message) {
+        setError(message);
+        return;
+      }
+      finishSignUp();
     } catch (caught) {
       if (caught && typeof caught === "object" && "digest" in caught && String(caught.digest).startsWith("NEXT_REDIRECT")) {
+        finishSignUp();
         throw caught;
       }
       const code = caught && typeof caught === "object" && "code" in caught ? String(caught.code) : "";
       if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
-      if (code === "auth/popup-blocked") setError("Allow pop-ups for this site, then try again.");
+      if (code === "auth/popup-blocked") setError("The browser blocked the sign-in window. Allow pop-ups for this site, then try again.");
       else setError("Could not open Google. Try again.");
     } finally {
       setPending(false);
     }
   }
 
-  if (!open) return null;
+  if (signedIn || !open) return null;
 
   return createPortal(
     <>
@@ -102,7 +113,7 @@ export function SignInPrompt({ config, signedIn }: { config: FirebaseWebConfig; 
                 Sign up with Google
               </p>
               <p className="mt-2 text-sm leading-6 text-muted">
-                Choose your Google account in the popup. Your free account is created here when you continue.
+                Choose your Google account in the window that opened. Your free account is created here when you continue.
               </p>
               {error ? <p className="mt-3 text-sm text-rose">{error}</p> : null}
               <div className="mt-5 flex justify-end">
