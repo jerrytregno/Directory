@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { initializeApp, getApps } from "firebase/app";
-import { GoogleAuthProvider, getAuth, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, getAuth, signInWithPopup, type User } from "firebase/auth";
 import { completeGoogleLogin } from "@/lib/actions/auth";
 import type { FirebaseWebConfig } from "@/lib/firebase-config";
 import { Notice } from "@/components/Notice";
@@ -19,21 +19,118 @@ function googleMessage(code: string) {
   return "Could not sign in with Google. Try again in a moment.";
 }
 
-export async function startGoogleSignIn(config: FirebaseWebConfig, nextPath: string) {
-  const app = getApps().find((item) => item.name === "blazly-auth") ?? initializeApp(config, "blazly-auth");
-  const auth = getAuth(app);
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  const result = await signInWithPopup(auth, provider);
-  const token = await result.user.getIdTokenResult();
+function authApp(config: FirebaseWebConfig) {
+  return getApps().find((item) => item.name === "blazly-auth") ?? initializeApp(config, "blazly-auth");
+}
+
+async function publishSession(user: User, nextPath: string) {
+  const token = await user.getIdTokenResult();
   const expiresIn = Math.max(60, Math.floor((new Date(token.expirationTime).getTime() - Date.now()) / 1000));
   const state = await completeGoogleLogin({
     idToken: token.token,
-    refreshToken: result.user.refreshToken,
+    refreshToken: user.refreshToken,
     expiresIn,
     next: nextPath,
   });
   return state?.error || "";
+}
+
+type PopupHandoff = {
+  popup: Window;
+  handedOff: boolean;
+  restore: () => void;
+};
+
+let popupHandoff: PopupHandoff | null = null;
+
+function isAuthUrl(href: string) {
+  return /firebaseapp\.com|web\.app|googleapis\.com|accounts\.google\.com|\/__\/auth\//.test(href);
+}
+
+function armAuthPopup() {
+  if (popupHandoff && !popupHandoff.popup.closed) return;
+  const width = 480;
+  const height = 640;
+  const left = Math.round(Math.max(window.screenX + (window.outerWidth - width) / 2, 0));
+  const top = Math.round(Math.max(window.screenY + (window.outerHeight - height) / 2, 0));
+  const features = `popup=yes,width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`;
+  // Chrome turns Firebase's later window.open into a new tab. Open the popup
+  // during the click, then send Google's sign-in page into this same window.
+  const popup = window.open("about:blank", "blazly-google-signin", features);
+  if (!popup) return;
+
+  const nativeOpen = window.open.bind(window);
+  const handoff: PopupHandoff = {
+    popup,
+    handedOff: false,
+    restore: () => {
+      window.open = nativeOpen;
+    },
+  };
+  popupHandoff = handoff;
+  window.open = (url?: string | URL, target?: string, windowFeatures?: string) => {
+    const href = url == null ? "" : String(url);
+    if (!href || href === "about:blank" || !isAuthUrl(href)) return nativeOpen(href, target, windowFeatures);
+    handoff.handedOff = true;
+    handoff.restore();
+    try {
+      popup.location.replace(href);
+    } catch {
+      try {
+        popup.location.href = href;
+      } catch {
+        /* Keep the already-open popup instead of opening a second tab. */
+      }
+    }
+    try {
+      popup.focus();
+    } catch {
+      /* The popup is already in front. */
+    }
+    return popup;
+  };
+}
+
+function releaseUnusedAuthPopup() {
+  const handoff = popupHandoff;
+  if (!handoff) return;
+  popupHandoff = null;
+  handoff.restore();
+  if (handoff.handedOff || handoff.popup.closed) return;
+  try {
+    handoff.popup.close();
+  } catch {
+    /* The popup was already closed. */
+  }
+}
+
+export function cancelGooglePrompt() {
+  const handoff = popupHandoff;
+  if (!handoff) return;
+  popupHandoff = null;
+  handoff.restore();
+  try {
+    handoff.popup.close();
+  } catch {
+    /* The popup was already closed. */
+  }
+}
+
+async function completeWithPopup(config: FirebaseWebConfig, nextPath: string) {
+  const auth = getAuth(authApp(config));
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const result = await signInWithPopup(auth, provider);
+  return publishSession(result.user, nextPath);
+}
+
+export async function startGoogleSignIn(config: FirebaseWebConfig, nextPath: string) {
+  armAuthPopup();
+  try {
+    return await completeWithPopup(config, nextPath);
+  } finally {
+    releaseUnusedAuthPopup();
+  }
 }
 
 export function GoogleAuthButton({ config, nextPath }: { config: FirebaseWebConfig; nextPath: string }) {
