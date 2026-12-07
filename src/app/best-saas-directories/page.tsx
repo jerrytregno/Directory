@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
-import { directoryListPath } from "@/lib/directory-list";
+import { directoryDownloadPath, directoryListPath } from "@/lib/directory-list";
 import { buttonClass, buttonSecondaryClass } from "@/lib/styles";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +49,7 @@ export default async function BestSaasDirectoriesPage({
       <section className="mt-8 rounded-3xl border border-line bg-white p-6 sm:p-8">
         <h2 className="text-2xl font-extrabold tracking-tight">Download the Excel file</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-          The sheet lists the directory, the site, an approximate DR, whether a listing is free, who it is for, and why it is worth a submission. A second sheet explains how to use the list. Sign up to download it. The email is saved on your account and on this download.
+          The sheet lists exactly 100 directories, with the site, an approximate DR, whether a listing is free, who it is for, and why it is worth a submission. A second sheet explains how to use the list. Sign up to download it. The email is saved on your account and on this download.
         </p>
         {params.error === "save" ? (
           <p className="mt-4 rounded-xl border border-rose/30 bg-[#fff1f2] px-4 py-3 text-sm text-rose">
@@ -58,7 +58,7 @@ export default async function BestSaasDirectoriesPage({
         ) : null}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {session ? (
-            <a href={`${directoryListPath}/download`} className={buttonClass}>
+            <a href={directoryDownloadPath} className={buttonClass}>
               Download Excel
             </a>
           ) : (

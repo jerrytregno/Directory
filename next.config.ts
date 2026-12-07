@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
       { source: "/articles/free-saas-directories-backlinks-2026", destination: "/articles", permanent: false },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/best-saas-directories/download/best-saas-directories.xlsx",
+        destination: "/best-saas-directories/download",
+      },
+    ];
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "4mb",

@@ -1,4 +1,8 @@
+import { extraDirectories } from "@/lib/directory-more";
+import { buildXlsx, type CellValue } from "@/lib/xlsx-workbook";
+
 export const directoryListPath = "/best-saas-directories";
+export const directoryDownloadPath = `${directoryListPath}/download/best-saas-directories.xlsx`;
 
 export type DirectoryRow = {
   name: string;
@@ -9,7 +13,7 @@ export type DirectoryRow = {
   why: string;
 };
 
-// Approximate Ahrefs DR4 figures reported publicly in early December 2026.
+// Approximate public Ahrefs DR figures. A December 2026 reading is used when one was published.
 // SaaSListingHub did not measure these. They change, and a high score is not a followed link.
 const source: DirectoryRow[] = [
   {
@@ -95,7 +99,7 @@ const source: DirectoryRow[] = [
   {
     name: "Uneed",
     url: "https://www.uneed.best",
-    dr: 74,
+    dr: 75,
     listing: "Free card, paid placement",
     bestFor: "A daily tech launch",
     why: "The free card can live in a category and link to your site. Paid slots are ads. Look at the neighboring cards before you submit.",
@@ -111,7 +115,7 @@ const source: DirectoryRow[] = [
   {
     name: "DevHunt",
     url: "https://devhunt.org",
-    dr: 71,
+    dr: 72,
     listing: "Free launch",
     bestFor: "Tools a developer installs or calls",
     why: "Skip it for a marketing suite. Name the command, the API, or the job in the editor. The audience is technical and impatient with vague copy.",
@@ -142,61 +146,53 @@ const source: DirectoryRow[] = [
   },
 ];
 
-export const directoryRows = [...source].sort((a, b) => (b.dr ?? -1) - (a.dr ?? -1));
+const directories = [...source, ...extraDirectories];
+
+if (directories.length !== 100) {
+  throw new Error(`The directory workbook must list exactly 100 directories. Found ${directories.length}.`);
+}
+
+export const directoryRows = [...directories].sort((a, b) => (b.dr ?? -1) - (a.dr ?? -1) || a.name.localeCompare(b.name));
 
 const notes = [
-  "Best SaaS directories, ranked by approximate Ahrefs Domain Rating.",
-  "The DR numbers are rounded figures reported publicly in early December 2026, after Ahrefs made DR4 the default. SaaSListingHub did not measure them. Recheck a score before you rely on it. Domain Rating changes, and a high score does not mean the listing link is followed.",
+  "Best SaaS directories. This file lists exactly 100 directories, ranked by approximate Ahrefs Domain Rating.",
+  "The DR numbers are rounded public figures. A December 2026 reading is used when one was published. Otherwise the figure is an earlier 2026 public reading. SaaSListingHub did not measure them. Recheck a score before you rely on it. Domain Rating changes, and a high score does not mean the listing link is followed.",
   "Why a directory submission matters. Buyers already compare tools on these sites. A reviewed listing is a public page with your name, the job you do, and a path to your website. That page can send a person who is already shopping, and it can be the page a search engine associates with your product.",
   "Submit where the neighboring products are real and the category matches the buyer. Four accurate listings beat fifty copied ones. Write the user and the job in the first sentence. Match the homepage to that sentence before you open the form.",
   "AI citations. Answer engines and AI overviews quote pages that already list products for a task. A directory page that names your product, the user, and the website gives those systems a sentence they can cite. A homepage full of slogans is harder to quote. A listing does not guarantee a citation. It gives the product a page a model can find.",
   "What not to buy. Skip a service that submits you to dozens of directories for one fee. You lose the logins and the wording. Skip a directory that will not show the live URL. A paid featured slot is advertising. It is separate from being included.",
-  "SaaSListingHub is the free directory built by Blazly. Submitting does not require a fee. The listing stays pending, and off the public site, until it is approved.",
+  "App directories are included only for products that belong there. Submit to the Chrome Web Store, Slack, Zapier, or Make when you ship that kind of app or integration.",
+  "SaaSListingHub is the free directory built by Blazly. Submitting does not require a fee. The listing stays pending, and off the public site, until it is approved. No DR is shown because this score was not in the public snapshots used for the other rows.",
 ];
-
-function escapeXml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function cell(value: string | number, type: "String" | "Number" = typeof value === "number" ? "Number" : "String") {
-  return `<Cell><Data ss:Type="${type}">${escapeXml(String(value))}</Data></Cell>`;
-}
-
-function row(values: Array<string | number>) {
-  return `<Row>${values.map((value) => cell(value)).join("")}</Row>`;
-}
 
 export function directoryWorkbook() {
   const header = ["Rank", "Directory", "Website", "Approx. Ahrefs DR", "Listing", "Best for", "Why submit"];
-  const ranked = directoryRows.map((item, index) =>
-    row([
-      item.dr === null ? "" : index + 1,
-      item.name,
-      item.url,
-      item.dr ?? "Not in source snapshot",
-      item.listing,
-      item.bestFor,
-      item.why,
-    ]),
-  );
+  const ranked: CellValue[][] = directoryRows.map((item, index) => [
+    index + 1,
+    item.name,
+    item.url,
+    item.dr ?? "Not in source snapshot",
+    item.listing,
+    item.bestFor,
+    item.why,
+  ]);
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-<Worksheet ss:Name="Directories">
-<Table>
-${row(header)}
-${ranked.join("\n")}
-</Table>
-</Worksheet>
-<Worksheet ss:Name="How to use this list">
-<Table>
-${notes.map((line) => row([line])).join("\n")}
-</Table>
-</Worksheet>
-</Workbook>`;
+  return buildXlsx([
+    {
+      name: "Directories",
+      header: true,
+      freezeHeader: true,
+      autoFilter: true,
+      widths: [10, 28, 42, 22, 36, 46, 78],
+      rows: [header, ...ranked],
+    },
+    {
+      name: "How to use this list",
+      header: false,
+      freezeHeader: false,
+      autoFilter: false,
+      widths: [120],
+      rows: notes.map((line) => [line]),
+    },
+  ]);
 }

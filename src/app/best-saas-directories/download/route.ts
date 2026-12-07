@@ -16,11 +16,14 @@ export async function GET() {
     redirect(`${directoryListPath}?error=save`);
   }
 
-  return new Response(directoryWorkbook(), {
+  const file = new Uint8Array(directoryWorkbook());
+  return new Response(file, {
     headers: {
-      "Content-Type": "application/vnd.ms-excel; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="best-saas-directories.xls"',
-      "Cache-Control": "no-store",
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": 'attachment; filename="best-saas-directories.xlsx"',
+      "Content-Length": String(file.byteLength),
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
