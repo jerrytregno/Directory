@@ -39,6 +39,16 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());`,
           }}
         />
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `(function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zu1lf7ermf");`,
+          }}
+        />
       </head>
       <body className="flex min-h-screen flex-col overflow-x-hidden antialiased">
         <SiteHeader user={session ? { name: session.name, email: session.email, role: session.role } : null} />
