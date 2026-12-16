@@ -59,8 +59,16 @@ async function writeImage(file: Upload, label: string) {
   if (!extension) return { url: null, error: `${label} must be a PNG, JPG, WEBP, or GIF.` };
   const filename = `${randomUUID()}.${extension}`;
   const directory = path.join(process.cwd(), "public", "uploads");
-  await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, filename), bytes);
+  try {
+    await mkdir(directory, { recursive: true });
+    await writeFile(path.join(directory, filename), bytes);
+  } catch (error) {
+    const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
+    if (code === "EROFS" || code === "EACCES") return { url: null as string | null };
+    const message = error instanceof Error ? error.message : "The image could not be saved.";
+    if (/read-only file system/i.test(message)) return { url: null as string | null };
+    return { url: null, error: message };
+  }
   return { url: `/uploads/${filename}` };
 }
 

@@ -112,17 +112,21 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
         return { ok: false as const, state: caughtFailure(error) };
       }
 
-      rememberLaunch({
-        slug,
-        name: built.data.name,
-        slogan: built.data.tagline || built.data.shortDescription,
-        logo: logo.url || "",
-        url: built.data.websiteUrl,
-        domain: built.data.websiteKey,
-        tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-        pricing: built.data.pricingModel,
-        createdAt: new Date().toISOString(),
-      });
+      try {
+        rememberLaunch({
+          slug,
+          name: built.data.name,
+          slogan: built.data.tagline || built.data.shortDescription,
+          logo: logo.url || "",
+          url: built.data.websiteUrl,
+          domain: built.data.websiteKey,
+          tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+          pricing: built.data.pricingModel,
+          createdAt: new Date().toISOString(),
+        });
+      } catch {
+        // A local file error must not undo a listing that is already saved.
+      }
 
       return { ok: true as const };
     });
@@ -183,17 +187,21 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
         return { ok: false as const, state: caughtFailure(error) };
       }
 
-      rememberLaunch({
-        slug: existing.slug,
-        name: built.data.name,
-        slogan: built.data.tagline || built.data.shortDescription,
-        logo: logo.url || "",
-        url: built.data.websiteUrl,
-        domain: built.data.websiteKey,
-        tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-        pricing: built.data.pricingModel,
-        createdAt: getLiveLaunch(existing.slug)?.createdAt || existing.createdAt.toISOString(),
-      });
+      try {
+        rememberLaunch({
+          slug: existing.slug,
+          name: built.data.name,
+          slogan: built.data.tagline || built.data.shortDescription,
+          logo: logo.url || "",
+          url: built.data.websiteUrl,
+          domain: built.data.websiteKey,
+          tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+          pricing: built.data.pricingModel,
+          createdAt: getLiveLaunch(existing.slug)?.createdAt || existing.createdAt.toISOString(),
+        });
+      } catch {
+        // A local file error must not undo a listing that is already saved.
+      }
 
       return { ok: true as const };
     });

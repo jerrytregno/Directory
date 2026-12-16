@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "fs";
+import { readFileSync } from "fs";
 import path from "path";
 
 export type LiveLaunch = {
@@ -24,15 +24,6 @@ function read(): LiveLaunch[] {
   }
 }
 
-function write(items: LiveLaunch[]) {
-  try {
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, JSON.stringify(items, null, 2));
-  } catch {
-    // The deployed app directory is read-only. Listings are already stored in Firestore.
-  }
-}
-
 export function listLiveLaunches() {
   return read().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
@@ -41,14 +32,10 @@ export function getLiveLaunch(slug: string) {
   return read().find((item) => item.slug === slug) ?? null;
 }
 
-export function rememberLaunch(item: LiveLaunch) {
-  const items = read().filter((entry) => entry.slug !== item.slug);
-  items.unshift(item);
-  write(items);
+export function rememberLaunch(_item: LiveLaunch) {
+  // Listings are stored in Firestore. The hosted server cannot write this file.
 }
 
-export function forgetLaunch(slug: string) {
-  const items = read();
-  const next = items.filter((entry) => entry.slug !== slug);
-  if (next.length !== items.length) write(next);
+export function forgetLaunch(_slug: string) {
+  // Listings are stored in Firestore. The hosted server cannot write this file.
 }
