@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ListingForm } from "@/components/ListingForm";
-import { Notice } from "@/components/Notice";
+import { SubmittedDialog } from "@/components/SubmittedDialog";
 import { getCategories } from "@/lib/queries";
 
 export const metadata: Metadata = {
@@ -21,11 +21,7 @@ export default async function AdminSubmitPage({
       <p className="mt-3 text-base leading-7 text-muted">
         Paste a website. It stays off the homepage until it is approved. After approval, it appears at the top of this week’s launches.
       </p>
-      {params.submitted ? (
-        <div className="mt-6">
-          <Notice tone="success">Your listing was submitted and is waiting for approval. It appears at the top of this week’s launches after it is approved.</Notice>
-        </div>
-      ) : null}
+      {params.submitted ? <SubmittedDialog /> : null}
       <div className="mt-8">
         <ListingForm mode="create" categories={categories} returnTo="/admin/submit" />
       </div>

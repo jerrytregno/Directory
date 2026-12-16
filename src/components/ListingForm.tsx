@@ -10,9 +10,11 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field } from "@/components/Field";
 import { ListingLogo } from "@/components/ListingLogo";
 import { Notice } from "@/components/Notice";
+import { collectFormProblems, SubmissionAlert } from "@/components/SubmissionAlert";
+import { errorText, isNavigationError } from "@/lib/navigation-error";
 import { INDUSTRIES } from "@/lib/constants";
 import { buttonClass, buttonSecondaryClass, inputClass, submissionPanelClass } from "@/lib/styles";
-import { initialActionState } from "@/lib/types";
+import { initialActionState, type ActionState } from "@/lib/types";
 
 export type ListingFormValues = {
   id: string;
@@ -84,12 +86,109 @@ function ListingFields({
   returnTo?: string;
 }) {
   const action = mode === "create" ? createListing : mode === "admin" ? adminUpdateListing : updateOwnListing;
-  const [state, formAction, pending] = useActionState(action, initialActionState);
+  const [state, formAction, pending] = useActionState(async (previous: ActionState, formData: FormData) => {
+    try {
+      return await action(previous, formData);
+    } catch (error) {
+      if (isNavigationError(error)) throw error;
+      return { error: errorText(error, "Submission failed.") };
+    }
+  }, initialActionState);
   const [preview, setPreview] = useState<string | null>(listing?.logoUrl ?? null);
+  const [remoteLogo, setRemoteLogo] = useState(listing?.logoUrl ?? "");
+  const [fetchingLogo, setFetchingLogo] = useState(false);
+  const [logoStatus, setLogoStatus] = useState("");
+  const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
+  const [alertTitle, setAlertTitle] = useState("Submission failed.");
   const [confirming, setConfirming] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const errors = state.fieldErrors ?? {};
+  const errors = Object.keys(clientErrors).length > 0 ? clientErrors : (state.fieldErrors ?? {});
+  const summaryError = Object.keys(clientErrors).length > 0 ? undefined : state.error;
   const categoryName = categories.find((category) => category.id === listing?.categoryId)?.name || listing?.categoryLabel || "";
+
+  useEffect(() => {
+    if (Object.keys(clientErrors).length === 0) return;
+    document.getElementById("submission-error")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [clientErrors]);
+
+  useEffect(() => {
+    if (!state.error && !state.fieldErrors) return;
+    setAlertTitle("Submission failed.");
+    setClientErrors((current) => (Object.keys(current).length > 0 ? {} : current));
+    document.getElementById("submission-error")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [state]);
+
+  async function fetchLogoFromWebsite() {
+    const input = formRef.current?.querySelector<HTMLInputElement>("#websiteUrl");
+    const address = websiteAddress(input?.value || "");
+    let hostname = "";
+    try {
+      hostname = new URL(address).hostname;
+    } catch {
+      hostname = "";
+    }
+    if (!hostname || !hostname.includes(".")) {
+      setLogoStatus("");
+      setAlertTitle("Could not fetch the logo.");
+      setClientErrors({ websiteUrl: "Enter a website URL so we can fetch the logo." });
+      return;
+    }
+    setFetchingLogo(true);
+    setLogoStatus("");
+    try {
+      const response = await fetch("/api/logo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: address }),
+      });
+      const data = (await response.json().catch(() => null)) as { logoUrl?: string; error?: string } | null;
+      if (!response.ok || !data?.logoUrl) {
+        const message = data?.error || "Could not fetch a logo from the website URL.";
+        const withUpload = /upload a png/i.test(message) ? message : `${message} Upload a PNG, JPG, WEBP, or GIF up to 2MB.`;
+        setAlertTitle("Could not fetch the logo.");
+        setClientErrors({ logo: withUpload });
+        return;
+      }
+      setRemoteLogo(data.logoUrl);
+      setPreview(data.logoUrl);
+      setClientErrors((current) => {
+        if (!current.logo) return current;
+        const next = { ...current };
+        delete next.logo;
+        return next;
+      });
+      setLogoStatus("Logo fetched from the website URL. You can still upload a different image.");
+    } catch (error) {
+      const message = error instanceof Error && error.message ? error.message : "Could not fetch a logo from the website URL.";
+      setAlertTitle("Could not fetch the logo.");
+      setClientErrors({ logo: `${message} Upload a PNG, JPG, WEBP, or GIF up to 2MB.` });
+    } finally {
+      setFetchingLogo(false);
+    }
+  }
+
+  function submitListing() {
+    const form = formRef.current;
+    if (!form) return;
+    const problems = collectFormProblems(form);
+    if (Object.keys(problems).length > 0) {
+      setAlertTitle("Submission failed.");
+      setClientErrors(problems);
+      return;
+    }
+    setClientErrors({});
+    if (mode === "create") setConfirming(true);
+    else form.requestSubmit();
+  }
+
+  const logoHint =
+    mode === "create"
+      ? remoteLogo
+        ? "PNG, JPG, WEBP, or GIF up to 2MB. Leave this blank to keep the current logo, upload a new one, or fetch a logo from the website URL."
+        : "Upload a PNG, JPG, WEBP, or GIF up to 2MB, or leave this blank and we will fetch the logo from the website URL."
+      : listing?.logoUrl
+        ? "PNG, JPG, WEBP, or GIF up to 2MB. Leave this blank to keep the current logo."
+        : "Upload a PNG, JPG, WEBP, or GIF up to 2MB.";
 
   return (
     <form
@@ -100,15 +199,12 @@ function ListingFields({
       autoCorrect="off"
       autoCapitalize="off"
       data-gramm="false"
-      onSubmit={() => {
-        if (mode === "create") sessionStorage.removeItem(SCRAPE_DRAFT_KEY);
-      }}
     >
       {listing?.id ? <input type="hidden" name="id" value={listing.id} /> : null}
       {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
-      {mode === "create" && listing?.logoUrl ? <input type="hidden" name="scrapedLogoUrl" value={listing.logoUrl} /> : null}
+      {mode === "create" ? <input type="hidden" name="scrapedLogoUrl" value={remoteLogo} /> : null}
       {mode !== "admin" ? <input type="hidden" name="industry" value={listing?.industry ?? ""} /> : null}
-      {state.error ? <Notice tone="error">{state.error}</Notice> : null}
+      <SubmissionAlert title={alertTitle} error={summaryError} fieldErrors={errors} />
       {mode === "owner" ? (
         <Notice tone="info">
           Saving sends this listing back to pending. It stays off the public directory until an admin approves it again.
@@ -127,7 +223,7 @@ function ListingFields({
           <input id="name" name="name" required minLength={2} maxLength={80} defaultValue={listing?.name} className={inputClass} />
         </Field>
         <Field label="Website URL" htmlFor="websiteUrl" error={errors.websiteUrl} hint="The domain is used to block duplicate submissions.">
-          <input id="websiteUrl" name="websiteUrl" type="url" required defaultValue={listing?.websiteUrl} placeholder="https://" className={inputClass} />
+          <input id="websiteUrl" name="websiteUrl" type="url" required defaultValue={shownUrl(listing?.websiteUrl)} placeholder="https://" className={inputClass} />
         </Field>
         <Field label="Category" htmlFor="categoryId" error={errors.categoryId}>
           <input id="categoryId" name="categoryId" required minLength={2} maxLength={80} defaultValue={categoryName} className={inputClass} />
@@ -177,20 +273,20 @@ function ListingFields({
 
       <div className="grid gap-5">
         <Field label="Twitter / X URL" htmlFor="twitterUrl" error={errors.twitterUrl}>
-          <input id="twitterUrl" name="twitterUrl" type="url" defaultValue={listing?.twitterUrl} placeholder="https://" className={inputClass} />
+          <input id="twitterUrl" name="twitterUrl" type="url" defaultValue={shownUrl(listing?.twitterUrl)} placeholder="https://" className={inputClass} />
         </Field>
         <Field label="LinkedIn URL" htmlFor="linkedinUrl" error={errors.linkedinUrl}>
-          <input id="linkedinUrl" name="linkedinUrl" type="url" defaultValue={listing?.linkedinUrl} placeholder="https://" className={inputClass} />
+          <input id="linkedinUrl" name="linkedinUrl" type="url" defaultValue={shownUrl(listing?.linkedinUrl)} placeholder="https://" className={inputClass} />
         </Field>
         <Field label="Product Hunt URL (optional)" htmlFor="productHuntUrl" error={errors.productHuntUrl} hint="Leave this blank if the product is not on Product Hunt.">
-          <input id="productHuntUrl" name="productHuntUrl" type="url" defaultValue={listing?.productHuntUrl} placeholder="https://" className={inputClass} />
+          <input id="productHuntUrl" name="productHuntUrl" type="url" defaultValue={shownUrl(listing?.productHuntUrl)} placeholder="https://" className={inputClass} />
         </Field>
         <Field label="GitHub repo URL" htmlFor="githubUrl" error={errors.githubUrl}>
-          <input id="githubUrl" name="githubUrl" type="url" defaultValue={listing?.githubUrl} placeholder="https://" className={inputClass} />
+          <input id="githubUrl" name="githubUrl" type="url" defaultValue={shownUrl(listing?.githubUrl)} placeholder="https://" className={inputClass} />
         </Field>
       </div>
 
-      <Field label="Business logo" htmlFor="logo" error={errors.logo} hint={listing?.logoUrl ? "PNG, JPG, WEBP, or GIF up to 2MB. Leave this blank to keep the current logo." : "PNG, JPG, WEBP, or GIF up to 2MB."}>
+      <Field label="Business logo" htmlFor="logo" error={errors.logo} hint={logoHint}>
         <div className="flex flex-wrap items-center gap-4">
           {preview ? <ListingLogo name={listing?.name || "Listing"} logoUrl={preview} size="lg" /> : null}
           <input
@@ -198,14 +294,29 @@ function ListingFields({
             name="logo"
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
-            required={mode !== "admin" && !listing?.logoUrl}
             className="text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-mist file:px-4 file:py-2 file:text-sm file:font-semibold file:text-pine"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              setPreview(file ? URL.createObjectURL(file) : listing?.logoUrl ?? null);
+              setPreview(file ? URL.createObjectURL(file) : remoteLogo || listing?.logoUrl || null);
+              if (!file) return;
+              setLogoStatus("This file will be used as the logo.");
+              setClientErrors((current) => {
+                if (!current.logo) return current;
+                const next = { ...current };
+                delete next.logo;
+                return next;
+              });
             }}
           />
         </div>
+        {mode === "create" ? (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" className={buttonSecondaryClass} disabled={fetchingLogo || pending} onClick={fetchLogoFromWebsite}>
+              {fetchingLogo ? "Fetching logo..." : "Fetch from website"}
+            </button>
+            {logoStatus ? <p className="text-sm text-pine">{logoStatus}</p> : null}
+          </div>
+        ) : null}
         {listing?.logoUrl ? (
           <label className="mt-3 flex items-center gap-2 text-sm text-muted">
             <input type="checkbox" name="removeLogo" className="h-4 w-4 accent-pine" />
@@ -230,7 +341,7 @@ function ListingFields({
         ) : null}
       </Field>
       <Field label="Demo video (optional)" htmlFor="demoVideoUrl" error={errors.demoVideoUrl} hint="YouTube, Vimeo, or a direct link to the video. Leave this blank if you don't have one.">
-        <input id="demoVideoUrl" name="demoVideoUrl" type="url" defaultValue={listing?.demoVideoUrl} placeholder="https://" className={inputClass} />
+        <input id="demoVideoUrl" name="demoVideoUrl" type="url" defaultValue={shownUrl(listing?.demoVideoUrl)} placeholder="https://" className={inputClass} />
       </Field>
 
       {mode === "admin" && listing ? (
@@ -265,12 +376,8 @@ function ListingFields({
         <button
           type="button"
           className={buttonClass}
-          disabled={pending}
-          onClick={() => {
-            if (!formRef.current?.reportValidity()) return;
-            if (mode === "create") setConfirming(true);
-            else formRef.current?.requestSubmit();
-          }}
+          disabled={pending || fetchingLogo}
+          onClick={submitListing}
         >
           {pending ? "Saving..." : mode === "create" ? "Submit listing" : "Save listing"}
         </button>
@@ -386,6 +493,12 @@ function ScrapedManualForm({ categories, returnTo }: { categories: { id: string;
   return <ListingFields mode="create" categories={categories} listing={listing} returnTo={returnTo} />;
 }
 
+function shownUrl(value?: string | null) {
+  const trimmed = value?.trim() || "";
+  if (trimmed === "http://" || trimmed === "https://") return "";
+  return trimmed;
+}
+
 function websiteAddress(value: string) {
   const trimmed = value.trim().replace(/\s/g, "");
   if (!trimmed) return "https://";
@@ -395,17 +508,9 @@ function websiteAddress(value: string) {
 
 function CreateListingForm({ returnTo }: { returnTo?: string }) {
   const router = useRouter();
-  const [launchUrl, setLaunchUrl] = useState("https://");
+  const [launchUrl, setLaunchUrl] = useState("");
   const [scraping, setScraping] = useState(false);
   const [scrapeError, setScrapeError] = useState("");
-
-  function updateWebsite(value: string) {
-    if (!value.startsWith("http://") && !value.startsWith("https://")) {
-      setLaunchUrl(websiteAddress(value));
-      return;
-    }
-    setLaunchUrl(value);
-  }
 
   async function readWebsite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -417,11 +522,9 @@ function CreateListingForm({ returnTo }: { returnTo?: string }) {
       hostname = "";
     }
     if (!hostname || !hostname.includes(".")) {
-      setScrapeError("Enter a website name after https://");
-      setLaunchUrl(address === "https://" ? "https://" : address);
+      setScrapeError("Enter a website address, such as example.com.");
       return;
     }
-    setLaunchUrl(address);
     setScraping(true);
     setScrapeError("");
     try {
@@ -504,11 +607,8 @@ function CreateListingForm({ returnTo }: { returnTo?: string }) {
             autoCorrect="off"
             spellCheck={false}
             value={launchUrl}
-            onChange={(event) => updateWebsite(event.target.value)}
-            onFocus={(event) => {
-              const end = event.currentTarget.value.length;
-              event.currentTarget.setSelectionRange(end, end);
-            }}
+            placeholder="https://"
+            onChange={(event) => setLaunchUrl(event.target.value)}
             className={`${inputClass} h-14 flex-1 rounded-2xl px-4 text-base`}
           />
           <button type="submit" className={`${buttonClass} h-14 rounded-2xl px-6`} disabled={scraping}>

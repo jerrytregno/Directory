@@ -7,12 +7,52 @@ import { withUserFirestore } from "@/lib/request-db";
 import { buildListingWrite, createUniqueSlug, findDuplicateWebsite, readListingForm, resolveGallery, resolveLogo } from "@/lib/listing-data";
 import { deleteListing, getListing, insertListing, isPermissionDenied, updateListing } from "@/lib/store";
 import { forgetLaunch, getLiveLaunch, rememberLaunch } from "@/lib/live-launches";
+import { errorText, isNavigationError } from "@/lib/navigation-error";
 import { deleteLogo, saveRemoteLogo } from "@/lib/uploads";
 import type { ActionState } from "@/lib/types";
-import { formString, isUniqueConflict } from "@/lib/utils";
+import { formString, isUniqueConflict, websiteLogoUrl } from "@/lib/utils";
 
 function refresh() {
   revalidatePath("/", "layout");
+}
+
+function caughtFailure(error: unknown): ActionState {
+  if (isNavigationError(error)) throw error;
+  return saveError(error) ?? { error: errorText(error, "The listing could not be saved.") };
+}
+
+async function logoForNewListing(formData: FormData, websiteUrl: string) {
+  const uploaded = await resolveLogo(formData, null);
+  if (uploaded.error) return { url: null as string | null, error: uploaded.error };
+  if (uploaded.url) return { url: uploaded.url, error: null as string | null };
+
+  const removed = formString(formData, "removeLogo") === "on";
+  const scraped = removed ? "" : formString(formData, "scrapedLogoUrl").trim();
+  let reason = "";
+  if (scraped) {
+    const saved = await saveRemoteLogo(scraped);
+    if (saved.url) return { url: saved.url, error: null as string | null };
+    reason = saved.error || "";
+  }
+
+  const favicon = websiteLogoUrl(websiteUrl);
+  if (favicon && favicon !== scraped) {
+    const saved = await saveRemoteLogo(favicon);
+    if (saved.url) return { url: saved.url, error: null as string | null };
+    reason = saved.error || reason;
+  }
+
+  const detail = reason || "No logo was found at that website.";
+  const hint = /upload a png/i.test(detail) ? "" : " Upload a PNG, JPG, WEBP, or GIF up to 2MB.";
+  return {
+    url: null as string | null,
+    error: `Could not fetch a logo from the website URL. ${detail}${hint}`,
+  };
+}
+
+function writeFailure(error: string): ActionState {
+  if (/website url/i.test(error)) return { fieldErrors: { websiteUrl: error } };
+  return { error };
 }
 
 function saveError(error: unknown): ActionState | null {
@@ -35,66 +75,62 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
   const parsed = readListingForm(formData);
   if (!parsed.ok) return parsed.state;
 
-  const result = await withUserFirestore(async (db) => {
-    const built = await buildListingWrite(db, parsed.data, session);
-    if (!built.ok) return { ok: false as const, state: { error: built.error } satisfies ActionState };
+  let result: { ok: true } | { ok: false; state: ActionState };
+  try {
+    result = await withUserFirestore(async (db) => {
+      const built = await buildListingWrite(db, parsed.data, session);
+      if (!built.ok) return { ok: false as const, state: writeFailure(built.error) };
 
-    if (await findDuplicateWebsite(db, built.key)) {
-      return {
-        ok: false as const,
-        state: { fieldErrors: { websiteUrl: "A listing for this website already exists." } } satisfies ActionState,
-      };
-    }
+      if (await findDuplicateWebsite(db, built.key)) {
+        return {
+          ok: false as const,
+          state: { fieldErrors: { websiteUrl: "A listing for this website already exists." } } satisfies ActionState,
+        };
+      }
 
-    const logo = await resolveLogo(formData, null);
-    if (logo.error) {
-      return { ok: false as const, state: { fieldErrors: { logo: logo.error } } satisfies ActionState };
-    }
-    if (!logo.url) {
-      const remote = await saveRemoteLogo(formString(formData, "scrapedLogoUrl"));
-      if (remote.url) logo.url = remote.url;
-    }
-    if (!logo.url) {
-      return { ok: false as const, state: { fieldErrors: { logo: "Add a business logo." } } satisfies ActionState };
-    }
-    const gallery = await resolveGallery(formData, []);
-    if (gallery.error) {
-      await deleteLogo(logo.url);
-      return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
-    }
+      const logo = await logoForNewListing(formData, parsed.data.websiteUrl);
+      if (logo.error || !logo.url) {
+        return { ok: false as const, state: { fieldErrors: { logo: logo.error || "Add a business logo. Upload a PNG, JPG, WEBP, or GIF up to 2MB." } } };
+      }
+      const gallery = await resolveGallery(formData, []);
+      if (gallery.error) {
+        await deleteLogo(logo.url);
+        return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
+      }
 
-    try {
-      const slug = await createUniqueSlug(db, parsed.data.name);
-      await insertListing(db, {
-        ...built.data,
-        slug,
-        userId: session.id,
-        logoUrl: logo.url,
-        gallery: gallery.urls,
-        status: "pending",
-        featured: false,
-      });
-      rememberLaunch({
-        slug,
-        name: built.data.name,
-        slogan: built.data.tagline || built.data.shortDescription,
-        logo: logo.url || "",
-        url: built.data.websiteUrl,
-        domain: built.data.websiteKey,
-        tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-        pricing: built.data.pricingModel,
-        createdAt: new Date().toISOString(),
-      });
-    } catch (error) {
-      await deleteLogo(logo.url);
-      await Promise.all(gallery.urls.map((url) => deleteLogo(url)));
-      const state = saveError(error);
-      if (state) return { ok: false as const, state };
-      throw error;
-    }
+      try {
+        const slug = await createUniqueSlug(db, parsed.data.name);
+        await insertListing(db, {
+          ...built.data,
+          slug,
+          userId: session.id,
+          logoUrl: logo.url,
+          gallery: gallery.urls,
+          status: "pending",
+          featured: false,
+        });
+        rememberLaunch({
+          slug,
+          name: built.data.name,
+          slogan: built.data.tagline || built.data.shortDescription,
+          logo: logo.url || "",
+          url: built.data.websiteUrl,
+          domain: built.data.websiteKey,
+          tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+          pricing: built.data.pricingModel,
+          createdAt: new Date().toISOString(),
+        });
+      } catch (error) {
+        await deleteLogo(logo.url);
+        await Promise.all(gallery.urls.map((url) => deleteLogo(url)));
+        return { ok: false as const, state: caughtFailure(error) };
+      }
 
-    return { ok: true as const };
-  });
+      return { ok: true as const };
+    });
+  } catch (error) {
+    return caughtFailure(error);
+  }
 
   if (!result.ok) return result.state;
   refresh();
@@ -109,54 +145,62 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
   const parsed = readListingForm(formData);
   if (!parsed.ok) return parsed.state;
 
-  const result = await withUserFirestore(async (db) => {
-    const existing = await getListing(db, id);
-    if (!existing || existing.userId !== session.id) return { ok: false as const, state: { error: "Listing not found." } };
+  let result: { ok: true } | { ok: false; state: ActionState };
+  try {
+    result = await withUserFirestore(async (db) => {
+      const existing = await getListing(db, id);
+      if (!existing || existing.userId !== session.id) return { ok: false as const, state: { error: "Listing not found." } };
 
-    const built = await buildListingWrite(db, parsed.data, session);
-    if (!built.ok) return { ok: false as const, state: { error: built.error } satisfies ActionState };
+      const built = await buildListingWrite(db, parsed.data, session);
+      if (!built.ok) return { ok: false as const, state: writeFailure(built.error) };
 
-    if (await findDuplicateWebsite(db, built.key, existing.id)) {
-      return {
-        ok: false as const,
-        state: { fieldErrors: { websiteUrl: "A listing for this website already exists." } } satisfies ActionState,
-      };
-    }
+      if (await findDuplicateWebsite(db, built.key, existing.id)) {
+        return {
+          ok: false as const,
+          state: { fieldErrors: { websiteUrl: "A listing for this website already exists." } } satisfies ActionState,
+        };
+      }
 
-    const logo = await resolveLogo(formData, existing.logoUrl);
-    if (logo.error) return { ok: false as const, state: { fieldErrors: { logo: logo.error } } satisfies ActionState };
-    if (!logo.url) return { ok: false as const, state: { fieldErrors: { logo: "Add a business logo." } } satisfies ActionState };
-    const gallery = await resolveGallery(formData, existing.gallery);
-    if (gallery.error) return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
+      const logo = await resolveLogo(formData, existing.logoUrl);
+      if (logo.error) return { ok: false as const, state: { fieldErrors: { logo: logo.error } } satisfies ActionState };
+      if (!logo.url) {
+        return {
+          ok: false as const,
+          state: { fieldErrors: { logo: "Add a business logo. Upload a PNG, JPG, WEBP, or GIF up to 2MB." } } satisfies ActionState,
+        };
+      }
+      const gallery = await resolveGallery(formData, existing.gallery);
+      if (gallery.error) return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
 
-    try {
-      await updateListing(db, existing.id, {
-        ...built.data,
-        logoUrl: logo.url,
-        gallery: gallery.urls,
-        status: "pending",
-        featured: false,
-        rejectionNote: "",
-      });
-      rememberLaunch({
-        slug: existing.slug,
-        name: built.data.name,
-        slogan: built.data.tagline || built.data.shortDescription,
-        logo: logo.url || "",
-        url: built.data.websiteUrl,
-        domain: built.data.websiteKey,
-        tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-        pricing: built.data.pricingModel,
-        createdAt: getLiveLaunch(existing.slug)?.createdAt || existing.createdAt.toISOString(),
-      });
-    } catch (error) {
-      const state = saveError(error);
-      if (state) return { ok: false as const, state };
-      throw error;
-    }
+      try {
+        await updateListing(db, existing.id, {
+          ...built.data,
+          logoUrl: logo.url,
+          gallery: gallery.urls,
+          status: "pending",
+          featured: false,
+          rejectionNote: "",
+        });
+        rememberLaunch({
+          slug: existing.slug,
+          name: built.data.name,
+          slogan: built.data.tagline || built.data.shortDescription,
+          logo: logo.url || "",
+          url: built.data.websiteUrl,
+          domain: built.data.websiteKey,
+          tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+          pricing: built.data.pricingModel,
+          createdAt: getLiveLaunch(existing.slug)?.createdAt || existing.createdAt.toISOString(),
+        });
+      } catch (error) {
+        return { ok: false as const, state: caughtFailure(error) };
+      }
 
-    return { ok: true as const };
-  });
+      return { ok: true as const };
+    });
+  } catch (error) {
+    return caughtFailure(error);
+  }
 
   if (!result.ok) return result.state;
   refresh();

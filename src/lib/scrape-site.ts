@@ -337,12 +337,65 @@ export async function scrapeProfileDetails(raw: string): Promise<ScrapedProfile>
   return profile;
 }
 
-export async function downloadPublicImage(raw: string) {
-  const url = cleanUrl(raw);
-  const { response } = await readPublic(url, "image/png,image/jpeg,image/webp,image/gif");
-  const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-  if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(type)) return null;
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength === 0 || bytes.byteLength > 2 * 1024 * 1024) return null;
-  return { bytes, type };
+const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+
+export async function downloadPublicImage(raw: string): Promise<{ bytes: Uint8Array; type: string } | { error: string }> {
+  let url: URL;
+  try {
+    url = cleanUrl(raw);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "That logo address is not a valid URL." };
+  }
+  try {
+    const { response } = await readPublic(url, "image/png,image/jpeg,image/webp,image/gif,image/*,*/*");
+    const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!LOGO_TYPES.includes(type)) {
+      const shown = type || "an unsupported file";
+      return { error: `The logo from the website is ${shown}, which is not supported. Upload a PNG, JPG, WEBP, or GIF up to 2MB.` };
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength === 0) return { error: "The logo file from the website was empty." };
+    if (bytes.byteLength > 2 * 1024 * 1024) return { error: "The logo from the website is larger than 2MB. Upload a smaller PNG, JPG, WEBP, or GIF." };
+    return { bytes, type };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "The logo could not be downloaded from the website." };
+  }
+}
+
+export async function findWebsiteLogo(raw: string): Promise<{ logoUrl: string } | { error: string }> {
+  let page: URL;
+  try {
+    page = cleanUrl(raw);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Enter a valid website URL starting with http:// or https://." };
+  }
+
+  const candidates: string[] = [];
+  let pageError = "";
+  try {
+    const { response, url } = await readPublic(page, "text/html,application/xhtml+xml");
+    const type = response.headers.get("content-type") || "";
+    if (type.includes("html") || type.includes("xml")) {
+      const html = (await response.text()).slice(0, 250_000);
+      for (const item of [meta(html, "og:image"), siteIcon(html)]) {
+        const abs = item ? absolute(item, url) : "";
+        if (abs && !candidates.includes(abs)) candidates.push(abs);
+      }
+    } else {
+      pageError = "That address did not return a web page.";
+    }
+  } catch (error) {
+    pageError = error instanceof Error ? error.message : "The website did not return a page.";
+  }
+
+  const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(page.hostname)}&sz=128`;
+  if (!candidates.includes(favicon)) candidates.push(favicon);
+
+  let lastError = pageError || "No logo was found at that website.";
+  for (const candidate of candidates) {
+    const image = await downloadPublicImage(candidate);
+    if (!("error" in image)) return { logoUrl: candidate };
+    lastError = image.error;
+  }
+  return { error: lastError };
 }

@@ -5,6 +5,12 @@ import { findWebsiteOwner, getCategory, listCategories, slugExists } from "@/lib
 import { buildSearchText, fieldErrorsFromZod, formString, slugify, websiteKey } from "@/lib/utils";
 import type { ActionState } from "@/lib/types";
 
+function optionalAddress(formData: FormData, key: string) {
+  const value = formString(formData, key).trim();
+  if (value === "http://" || value === "https://") return "";
+  return value;
+}
+
 export function readListingForm(formData: FormData) {
   const parsed = listingSchema.safeParse({
     name: formString(formData, "name"),
@@ -23,11 +29,11 @@ export function readListingForm(formData: FormData) {
     businessType: formString(formData, "businessType"),
     pricingModel: formString(formData, "pricingModel"),
     contactEmail: formString(formData, "contactEmail"),
-    twitterUrl: formString(formData, "twitterUrl"),
-    linkedinUrl: formString(formData, "linkedinUrl"),
-    productHuntUrl: formString(formData, "productHuntUrl"),
-    githubUrl: formString(formData, "githubUrl"),
-    demoVideoUrl: formString(formData, "demoVideoUrl"),
+    twitterUrl: optionalAddress(formData, "twitterUrl"),
+    linkedinUrl: optionalAddress(formData, "linkedinUrl"),
+    productHuntUrl: optionalAddress(formData, "productHuntUrl"),
+    githubUrl: optionalAddress(formData, "githubUrl"),
+    demoVideoUrl: optionalAddress(formData, "demoVideoUrl"),
   });
 
   if (!parsed.success) {

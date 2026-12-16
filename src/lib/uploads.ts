@@ -27,18 +27,21 @@ export async function savePublicImage(file: File, label = "Image") {
 }
 
 export async function saveRemoteLogo(url: string) {
+  const trimmed = url.trim();
+  if (!trimmed) return { url: null as string | null, error: "No logo address was provided." };
+  const image = await downloadPublicImage(trimmed);
+  if ("error" in image) return { url: null as string | null, error: image.error };
+  const extension = TYPES[image.type];
+  if (!extension) return { url: null as string | null, error: "The logo must be a PNG, JPG, WEBP, or GIF." };
   try {
-    const image = await downloadPublicImage(url);
-    if (!image) return { url: null as string | null };
-    const extension = TYPES[image.type];
-    if (!extension) return { url: null as string | null };
     const filename = `${randomUUID()}.${extension}`;
     const directory = path.join(process.cwd(), "public", "uploads");
     await mkdir(directory, { recursive: true });
     await writeFile(path.join(directory, filename), Buffer.from(image.bytes));
-    return { url: `/uploads/${filename}` };
-  } catch {
-    return { url: null as string | null };
+    return { url: `/uploads/${filename}`, error: null as string | null };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The logo could not be saved.";
+    return { url: null as string | null, error: message };
   }
 }
 
