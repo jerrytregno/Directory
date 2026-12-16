@@ -31,15 +31,36 @@ function extensionFor(file: Upload) {
   return "";
 }
 
+function sniffExtension(bytes: Uint8Array) {
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "png";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpg";
+  if (bytes.length >= 6 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return "gif";
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return "webp";
+  }
+  return "";
+}
+
 async function writeImage(file: Upload, label: string) {
   if (file.size === 0) return { url: null as string | null };
   if (file.size > 2 * 1024 * 1024) return { url: null, error: `${label} must be 2MB or smaller.` };
-  const extension = extensionFor(file);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const extension = extensionFor(file) || sniffExtension(bytes);
   if (!extension) return { url: null, error: `${label} must be a PNG, JPG, WEBP, or GIF.` };
   const filename = `${randomUUID()}.${extension}`;
   const directory = path.join(process.cwd(), "public", "uploads");
   await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, filename), Buffer.from(await file.arrayBuffer()));
+  await writeFile(path.join(directory, filename), bytes);
   return { url: `/uploads/${filename}` };
 }
 

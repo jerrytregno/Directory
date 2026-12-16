@@ -8,7 +8,7 @@ import { buildListingWrite, createUniqueSlug, findDuplicateWebsite, readListingF
 import { deleteListing, getListing, insertListing, isPermissionDenied, updateListing } from "@/lib/store";
 import { forgetLaunch, getLiveLaunch, rememberLaunch } from "@/lib/live-launches";
 import { errorText, isNavigationError } from "@/lib/navigation-error";
-import { deleteLogo, saveRemoteLogo } from "@/lib/uploads";
+import { deleteLogo } from "@/lib/uploads";
 import type { ActionState } from "@/lib/types";
 import { formString, isUniqueConflict, websiteLogoUrl } from "@/lib/utils";
 
@@ -31,34 +31,19 @@ function publicLogoUrl(value: string) {
   }
 }
 
-async function keptLogo(url: string) {
-  const saved = await saveRemoteLogo(url);
-  if (saved.url) return saved.url;
-  return publicLogoUrl(url);
-}
-
 async function logoForNewListing(formData: FormData, websiteUrl: string) {
   const uploaded = await resolveLogo(formData, null);
-  if (uploaded.error) return { url: null as string | null, error: uploaded.error };
   if (uploaded.url) return { url: uploaded.url, error: null as string | null };
+  if (uploaded.error) return { url: null as string | null, error: uploaded.error };
 
   const removed = formString(formData, "removeLogo") === "on";
-  const scraped = removed ? "" : formString(formData, "scrapedLogoUrl").trim();
-  if (scraped) {
-    const kept = await keptLogo(scraped);
-    if (kept) return { url: kept, error: null as string | null };
-  }
+  const scraped = removed ? "" : publicLogoUrl(formString(formData, "scrapedLogoUrl"));
+  if (scraped) return { url: scraped, error: null as string | null };
 
   const favicon = websiteLogoUrl(websiteUrl);
-  if (favicon && favicon !== scraped) {
-    const kept = await keptLogo(favicon);
-    if (kept) return { url: kept, error: null as string | null };
-  }
+  if (favicon) return { url: favicon, error: null as string | null };
 
-  return {
-    url: null as string | null,
-    error: "Add a business logo. Upload a PNG, JPG, WEBP, or GIF up to 2MB.",
-  };
+  return { url: null as string | null, error: null as string | null };
 }
 
 function writeFailure(error: string): ActionState {
@@ -100,8 +85,8 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
       }
 
       const logo = await logoForNewListing(formData, parsed.data.websiteUrl);
-      if (logo.error || !logo.url) {
-        return { ok: false as const, state: { fieldErrors: { logo: logo.error || "Add a business logo. Upload a PNG, JPG, WEBP, or GIF up to 2MB." } } };
+      if (logo.error) {
+        return { ok: false as const, state: { fieldErrors: { logo: logo.error } } };
       }
       const gallery = await resolveGallery(formData, []);
       if (gallery.error) {

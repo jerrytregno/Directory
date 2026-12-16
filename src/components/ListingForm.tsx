@@ -156,10 +156,7 @@ function ListingFields({
       });
       const data = (await response.json().catch(() => null)) as { logoUrl?: string; error?: string } | null;
       if (!response.ok || !data?.logoUrl) {
-        const message = data?.error || "Could not fetch a logo from the website URL.";
-        const withUpload = /upload a png/i.test(message) ? message : `${message} Upload a PNG, JPG, WEBP, or GIF up to 2MB.`;
-        setAlertTitle("Could not fetch the logo.");
-        setClientErrors({ logo: withUpload });
+        setLogoStatus("Could not fetch a logo from the website. You can upload one, or submit with the logo already on the form.");
         return;
       }
       setRemoteLogo(data.logoUrl);
@@ -171,10 +168,8 @@ function ListingFields({
         return next;
       });
       setLogoStatus("Logo fetched from the website URL. You can still upload a different image.");
-    } catch (error) {
-      const message = error instanceof Error && error.message ? error.message : "Could not fetch a logo from the website URL.";
-      setAlertTitle("Could not fetch the logo.");
-      setClientErrors({ logo: `${message} Upload a PNG, JPG, WEBP, or GIF up to 2MB.` });
+    } catch {
+      setLogoStatus("Could not fetch a logo from the website. You can upload one, or submit with the logo already on the form.");
     } finally {
       setFetchingLogo(false);
     }
