@@ -94,8 +94,9 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
         return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
       }
 
+      let slug = "";
       try {
-        const slug = await createUniqueSlug(db, parsed.data.name);
+        slug = await createUniqueSlug(db, parsed.data.name);
         await insertListing(db, {
           ...built.data,
           slug,
@@ -105,22 +106,23 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
           status: "pending",
           featured: false,
         });
-        rememberLaunch({
-          slug,
-          name: built.data.name,
-          slogan: built.data.tagline || built.data.shortDescription,
-          logo: logo.url || "",
-          url: built.data.websiteUrl,
-          domain: built.data.websiteKey,
-          tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-          pricing: built.data.pricingModel,
-          createdAt: new Date().toISOString(),
-        });
       } catch (error) {
         await deleteLogo(logo.url);
         await Promise.all(gallery.urls.map((url) => deleteLogo(url)));
         return { ok: false as const, state: caughtFailure(error) };
       }
+
+      rememberLaunch({
+        slug,
+        name: built.data.name,
+        slogan: built.data.tagline || built.data.shortDescription,
+        logo: logo.url || "",
+        url: built.data.websiteUrl,
+        domain: built.data.websiteKey,
+        tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+        pricing: built.data.pricingModel,
+        createdAt: new Date().toISOString(),
+      });
 
       return { ok: true as const };
     });
@@ -177,20 +179,21 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
           featured: false,
           rejectionNote: "",
         });
-        rememberLaunch({
-          slug: existing.slug,
-          name: built.data.name,
-          slogan: built.data.tagline || built.data.shortDescription,
-          logo: logo.url || "",
-          url: built.data.websiteUrl,
-          domain: built.data.websiteKey,
-          tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
-          pricing: built.data.pricingModel,
-          createdAt: getLiveLaunch(existing.slug)?.createdAt || existing.createdAt.toISOString(),
-        });
       } catch (error) {
         return { ok: false as const, state: caughtFailure(error) };
       }
+
+      rememberLaunch({
+        slug: existing.slug,
+        name: built.data.name,
+        slogan: built.data.tagline || built.data.shortDescription,
+        logo: logo.url || "",
+        url: built.data.websiteUrl,
+        domain: built.data.websiteKey,
+        tags: built.data.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+        pricing: built.data.pricingModel,
+        createdAt: getLiveLaunch(existing.slug)?.createdAt || existing.createdAt.toISOString(),
+      });
 
       return { ok: true as const };
     });

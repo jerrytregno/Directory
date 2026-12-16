@@ -25,8 +25,12 @@ function read(): LiveLaunch[] {
 }
 
 function write(items: LiveLaunch[]) {
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(items, null, 2));
+  try {
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(items, null, 2));
+  } catch {
+    // The deployed app directory is read-only. Listings are already stored in Firestore.
+  }
 }
 
 export function listLiveLaunches() {
