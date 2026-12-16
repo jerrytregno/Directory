@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field } from "@/components/Field";
 import { ListingLogo } from "@/components/ListingLogo";
 import { Notice } from "@/components/Notice";
-import { collectFormProblems, SubmissionAlert } from "@/components/SubmissionAlert";
+import { collectFormProblems, SubmissionAlert, taglineProblem, withLiveDescriptionErrors } from "@/components/SubmissionAlert";
 import { errorText, isNavigationError } from "@/lib/navigation-error";
 import { INDUSTRIES } from "@/lib/constants";
 import { buttonClass, buttonSecondaryClass, inputClass, submissionPanelClass } from "@/lib/styles";
@@ -78,7 +78,12 @@ export function ScrapeReview() {
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const errors = Object.keys(clientErrors).length > 0 ? clientErrors : (state.fieldErrors ?? {});
+  const baseErrors = Object.keys(clientErrors).length > 0 ? clientErrors : (state.fieldErrors ?? {});
+  const errors = withLiveDescriptionErrors(baseErrors, {
+    shortDescription: draft?.shortDescription,
+    fullDescription: draft?.fullDescription,
+    tagline: draft?.tagline,
+  });
 
   useEffect(() => {
     const raw = sessionStorage.getItem(SCRAPE_DRAFT_KEY);
@@ -217,8 +222,16 @@ export function ScrapeReview() {
               <input id="tags" name="tags" required minLength={2} maxLength={200} value={draft.tags} onChange={(event) => update("tags", event.target.value)} className={inputClass} />
             </Field>
           </div>
-          <Field label="Tagline" htmlFor="tagline" error={errors.tagline} hint="One line that says what the product does.">
-            <input id="tagline" name="tagline" required minLength={2} maxLength={140} value={draft.tagline} onChange={(event) => update("tagline", event.target.value)} className={inputClass} />
+          <Field
+            label="Tagline"
+            htmlFor="tagline"
+            error={errors.tagline && taglineProblem(draft.tagline) ? errors.tagline : undefined}
+            hint="One line that says what the product does."
+          >
+            <textarea id="tagline" name="tagline" required rows={2} value={draft.tagline} onChange={(event) => update("tagline", event.target.value)} className={inputClass} />
+            <p className={`mt-2 text-xs ${draft.tagline.trim().length > 0 && taglineProblem(draft.tagline) ? "text-rose" : "text-muted"}`}>
+              {draft.tagline.trim().length} / 140 characters
+            </p>
           </Field>
           <Field label="Short description" htmlFor="shortDescription" error={errors.shortDescription} hint="20 to 60 words.">
             <textarea id="shortDescription" name="shortDescription" required rows={6} value={draft.shortDescription} onChange={(event) => update("shortDescription", event.target.value)} className={inputClass} />

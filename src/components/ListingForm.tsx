@@ -10,7 +10,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field } from "@/components/Field";
 import { ListingLogo } from "@/components/ListingLogo";
 import { Notice } from "@/components/Notice";
-import { collectFormProblems, SubmissionAlert } from "@/components/SubmissionAlert";
+import { collectFormProblems, countWords, descriptionWordProblem, SubmissionAlert, taglineProblem, withLiveDescriptionErrors } from "@/components/SubmissionAlert";
 import { errorText, isNavigationError } from "@/lib/navigation-error";
 import { INDUSTRIES } from "@/lib/constants";
 import { buttonClass, buttonSecondaryClass, inputClass, submissionPanelClass } from "@/lib/styles";
@@ -101,8 +101,20 @@ function ListingFields({
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
   const [alertTitle, setAlertTitle] = useState("Submission failed.");
   const [confirming, setConfirming] = useState(false);
+  const [descriptionText, setDescriptionText] = useState({
+    shortDescription: listing?.shortDescription || "",
+    fullDescription: listing?.fullDescription || "",
+  });
+  const [taglineText, setTaglineText] = useState(listing?.tagline || "");
+  const [logoFileChosen, setLogoFileChosen] = useState(false);
+  const logoFileRef = useRef<File | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const errors = Object.keys(clientErrors).length > 0 ? clientErrors : (state.fieldErrors ?? {});
+  const baseErrors = Object.keys(clientErrors).length > 0 ? clientErrors : (state.fieldErrors ?? {});
+  const liveErrors = withLiveDescriptionErrors(baseErrors, { ...descriptionText, tagline: taglineText });
+  const errors =
+    logoFileChosen && liveErrors.logo && /could not fetch a logo|did not return a page/i.test(liveErrors.logo)
+      ? Object.fromEntries(Object.entries(liveErrors).filter(([key]) => key !== "logo"))
+      : liveErrors;
   const summaryError = Object.keys(clientErrors).length > 0 ? undefined : state.error;
   const categoryName = categories.find((category) => category.id === listing?.categoryId)?.name || listing?.categoryLabel || "";
 
@@ -114,6 +126,7 @@ function ListingFields({
   useEffect(() => {
     if (!state.error && !state.fieldErrors) return;
     setAlertTitle("Submission failed.");
+    setLogoFileChosen(false);
     setClientErrors((current) => (Object.keys(current).length > 0 ? {} : current));
     document.getElementById("submission-error")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [state]);
@@ -167,9 +180,19 @@ function ListingFields({
     }
   }
 
+  function restoreLogoFile(form: HTMLFormElement) {
+    const chosen = logoFileRef.current;
+    const input = form.querySelector<HTMLInputElement>("#logo");
+    if (!chosen || !input || (input.files && input.files.length > 0)) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(chosen);
+    input.files = transfer.files;
+  }
+
   function submitListing() {
     const form = formRef.current;
     if (!form) return;
+    restoreLogoFile(form);
     const problems = collectFormProblems(form);
     if (Object.keys(problems).length > 0) {
       setAlertTitle("Submission failed.");
@@ -194,6 +217,7 @@ function ListingFields({
     <form
       ref={formRef}
       action={formAction}
+      encType="multipart/form-data"
       className={submissionPanelClass}
       spellCheck={false}
       autoCorrect="off"
@@ -253,11 +277,21 @@ function ListingFields({
         </Field>
       </div>
 
-      <Field label="Tagline" htmlFor="tagline" error={errors.tagline} hint="One line that says what the product does.">
-        <input id="tagline" name="tagline" required minLength={2} maxLength={140} defaultValue={listing?.tagline} className={inputClass} />
-      </Field>
-      <ShortDescriptionField defaultValue={listing?.shortDescription || ""} error={errors.shortDescription} />
-      <FullDescriptionField defaultValue={listing?.fullDescription || ""} error={errors.fullDescription} />
+      <TaglineField
+        defaultValue={listing?.tagline || ""}
+        error={errors.tagline}
+        onValueChange={setTaglineText}
+      />
+      <ShortDescriptionField
+        defaultValue={listing?.shortDescription || ""}
+        error={errors.shortDescription}
+        onValueChange={(shortDescription) => setDescriptionText((current) => ({ ...current, shortDescription }))}
+      />
+      <FullDescriptionField
+        defaultValue={listing?.fullDescription || ""}
+        error={errors.fullDescription}
+        onValueChange={(fullDescription) => setDescriptionText((current) => ({ ...current, fullDescription }))}
+      />
       <Field label="Products or services" htmlFor="products" error={errors.products} hint="Put one product or service on each line.">
         <textarea id="products" name="products" required minLength={2} maxLength={2000} rows={4} defaultValue={listing?.products} className={inputClass} />
       </Field>
@@ -297,12 +331,18 @@ function ListingFields({
             className="text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-mist file:px-4 file:py-2 file:text-sm file:font-semibold file:text-pine"
             onChange={(event) => {
               const file = event.target.files?.[0];
+              logoFileRef.current = file ?? null;
               setPreview(file ? URL.createObjectURL(file) : remoteLogo || listing?.logoUrl || null);
-              if (!file) return;
+              if (!file) {
+                setLogoFileChosen(false);
+                return;
+              }
+              setLogoFileChosen(true);
               setLogoStatus("This file will be used as the logo.");
               setClientErrors((current) => {
-                if (!current.logo) return current;
-                const next = { ...current };
+                const source = Object.keys(current).length > 0 ? current : { ...(state.fieldErrors ?? {}) };
+                if (!source.logo || !/could not fetch a logo|did not return a page/i.test(source.logo)) return current;
+                const next = { ...source };
                 delete next.logo;
                 return next;
               });
@@ -390,51 +430,107 @@ function ListingFields({
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false);
-          formRef.current?.requestSubmit();
+          const form = formRef.current;
+          if (form) restoreLogoFile(form);
+          form?.requestSubmit();
         }}
       />
     </form>
   );
 }
 
-function wordCount(value: string) {
-  return value.trim() ? value.trim().split(/\s+/).filter(Boolean).length : 0;
+function TaglineField({
+  defaultValue,
+  error,
+  onValueChange,
+}: {
+  defaultValue: string;
+  error?: string;
+  onValueChange: (value: string) => void;
+}) {
+  const [value, setValue] = useState(defaultValue);
+  const count = value.trim().length;
+  const inRange = count >= 2 && count <= 140;
+  const shownError = error && !inRange ? taglineProblem(value) : undefined;
+  return (
+    <Field label="Tagline" htmlFor="tagline" error={shownError} hint="One line that says what the product does.">
+      <textarea
+        id="tagline"
+        name="tagline"
+        required
+        rows={2}
+        value={value}
+        onChange={(event) => {
+          setValue(event.target.value);
+          onValueChange(event.target.value);
+        }}
+        className={inputClass}
+      />
+      <p className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}>{count} / 140 characters</p>
+    </Field>
+  );
 }
 
-function FullDescriptionField({ defaultValue, error }: { defaultValue: string; error?: string }) {
+function FullDescriptionField({
+  defaultValue,
+  error,
+  onValueChange,
+}: {
+  defaultValue: string;
+  error?: string;
+  onValueChange: (value: string) => void;
+}) {
   const [value, setValue] = useState(defaultValue);
-  const count = wordCount(value);
+  const count = countWords(value);
+  const inRange = count >= 100 && count <= 500;
+  const shownError = error && !inRange ? descriptionWordProblem("fullDescription", value) : undefined;
   return (
-    <Field label="Full description" htmlFor="fullDescription" error={error} hint="100 to 500 words.">
+    <Field label="Full description" htmlFor="fullDescription" error={shownError} hint="100 to 500 words.">
       <textarea
         id="fullDescription"
         name="fullDescription"
         required
         rows={8}
         value={value}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => {
+          setValue(event.target.value);
+          onValueChange(event.target.value);
+        }}
         className={inputClass}
       />
-      <p className={`mt-2 text-xs ${count > 0 && (count < 100 || count > 500) ? "text-rose" : "text-muted"}`}>{count} / 100–500 words</p>
+      <p className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}>{count} / 100–500 words</p>
     </Field>
   );
 }
 
-function ShortDescriptionField({ defaultValue, error }: { defaultValue: string; error?: string }) {
+function ShortDescriptionField({
+  defaultValue,
+  error,
+  onValueChange,
+}: {
+  defaultValue: string;
+  error?: string;
+  onValueChange: (value: string) => void;
+}) {
   const [value, setValue] = useState(defaultValue);
-  const count = wordCount(value);
+  const count = countWords(value);
+  const inRange = count >= 20 && count <= 60;
+  const shownError = error && !inRange ? descriptionWordProblem("shortDescription", value) : undefined;
   return (
-    <Field label="Short description" htmlFor="shortDescription" error={error} hint="20 to 60 words.">
+    <Field label="Short description" htmlFor="shortDescription" error={shownError} hint="20 to 60 words.">
       <textarea
         id="shortDescription"
         name="shortDescription"
         required
         rows={4}
         value={value}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => {
+          setValue(event.target.value);
+          onValueChange(event.target.value);
+        }}
         className={inputClass}
       />
-      <p className={`mt-2 text-xs ${count > 0 && (count < 20 || count > 60) ? "text-rose" : "text-muted"}`}>{count} / 20–60 words</p>
+      <p className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}>{count} / 20–60 words</p>
     </Field>
   );
 }

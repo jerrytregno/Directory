@@ -27,10 +27,55 @@ export const SUBMISSION_FIELDS: Record<string, string> = {
   gallery: "Screenshots",
 };
 
-const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+const IMAGE_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/pjpeg", "image/x-png", "image/webp", "image/gif"];
+const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif"];
 
-function wordCount(value: string) {
+export function countWords(value: string) {
   return value.trim() ? value.trim().split(/\s+/).filter(Boolean).length : 0;
+}
+
+export function descriptionWordProblem(name: "shortDescription" | "fullDescription", value: string) {
+  const count = countWords(value);
+  if (name === "shortDescription") {
+    if (!value.trim()) return "Short description is required. Use 20 to 60 words.";
+    if (count < 20 || count > 60) return `Short description must be 20 to 60 words. It is ${count} words.`;
+    return "";
+  }
+  if (!value.trim()) return "Full description is required. Use 100 to 500 words.";
+  if (count < 100 || count > 500) return `Full description must be 100 to 500 words. It is ${count} words.`;
+  return "";
+}
+
+export function taglineProblem(value: string) {
+  const count = value.trim().length;
+  if (count < 2) return "Add a tagline.";
+  if (count > 140) return `Tagline must be 140 characters or fewer. It is ${count} characters.`;
+  return "";
+}
+
+export function withLiveDescriptionErrors(
+  errors: Record<string, string>,
+  values: { shortDescription?: string; fullDescription?: string; tagline?: string },
+) {
+  const next = { ...errors };
+  for (const name of ["shortDescription", "fullDescription"] as const) {
+    if (!errors[name]) continue;
+    const problem = descriptionWordProblem(name, values[name] || "");
+    if (problem) next[name] = problem;
+    else delete next[name];
+  }
+  if (errors.tagline) {
+    const problem = taglineProblem(values.tagline || "");
+    if (problem) next.tagline = problem;
+    else delete next.tagline;
+  }
+  return next;
+}
+
+function acceptedImage(file: File) {
+  if (IMAGE_TYPES.includes(file.type.toLowerCase())) return true;
+  const extension = file.name.split(".").pop()?.toLowerCase() || "";
+  return IMAGE_EXTENSIONS.includes(extension);
 }
 
 function fileProblem(el: HTMLInputElement) {
@@ -40,8 +85,8 @@ function fileProblem(el: HTMLInputElement) {
   if (el.name === "gallery" && files.length > 4) return "Upload up to 4 screenshots.";
   for (const file of files) {
     if (file.size > 2 * 1024 * 1024) return `${label} must be 2MB or smaller.`;
-    if (!IMAGE_TYPES.includes(file.type)) {
-      const shown = file.type || "an unsupported type";
+    if (!acceptedImage(file)) {
+      const shown = file.type || file.name || "an unsupported type";
       return `${label} must be a PNG, JPG, WEBP, or GIF. This file is ${shown}.`;
     }
   }
@@ -78,16 +123,14 @@ export function collectFormProblems(form: HTMLFormElement) {
     }
 
     const label = SUBMISSION_FIELDS[el.name] || "This field";
-    if (el.name === "shortDescription") {
-      const count = wordCount(el.value);
-      if (!el.value.trim()) found[el.name] = "Short description is required. Use 20 to 60 words.";
-      else if (count < 20 || count > 60) found[el.name] = `Short description must be 20 to 60 words. It is ${count} words.`;
+    if (el.name === "shortDescription" || el.name === "fullDescription") {
+      const problem = descriptionWordProblem(el.name, el.value);
+      if (problem) found[el.name] = problem;
       continue;
     }
-    if (el.name === "fullDescription") {
-      const count = wordCount(el.value);
-      if (!el.value.trim()) found[el.name] = "Full description is required. Use 100 to 500 words.";
-      else if (count < 100 || count > 500) found[el.name] = `Full description must be 100 to 500 words. It is ${count} words.`;
+    if (el.name === "tagline") {
+      const problem = taglineProblem(el.value);
+      if (problem) found[el.name] = problem;
       continue;
     }
     if (el.validity.valueMissing) {

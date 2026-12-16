@@ -21,6 +21,22 @@ function caughtFailure(error: unknown): ActionState {
   return saveError(error) ?? { error: errorText(error, "The listing could not be saved.") };
 }
 
+function publicLogoUrl(value: string) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
+async function keptLogo(url: string) {
+  const saved = await saveRemoteLogo(url);
+  if (saved.url) return saved.url;
+  return publicLogoUrl(url);
+}
+
 async function logoForNewListing(formData: FormData, websiteUrl: string) {
   const uploaded = await resolveLogo(formData, null);
   if (uploaded.error) return { url: null as string | null, error: uploaded.error };
@@ -28,25 +44,20 @@ async function logoForNewListing(formData: FormData, websiteUrl: string) {
 
   const removed = formString(formData, "removeLogo") === "on";
   const scraped = removed ? "" : formString(formData, "scrapedLogoUrl").trim();
-  let reason = "";
   if (scraped) {
-    const saved = await saveRemoteLogo(scraped);
-    if (saved.url) return { url: saved.url, error: null as string | null };
-    reason = saved.error || "";
+    const kept = await keptLogo(scraped);
+    if (kept) return { url: kept, error: null as string | null };
   }
 
   const favicon = websiteLogoUrl(websiteUrl);
   if (favicon && favicon !== scraped) {
-    const saved = await saveRemoteLogo(favicon);
-    if (saved.url) return { url: saved.url, error: null as string | null };
-    reason = saved.error || reason;
+    const kept = await keptLogo(favicon);
+    if (kept) return { url: kept, error: null as string | null };
   }
 
-  const detail = reason || "No logo was found at that website.";
-  const hint = /upload a png/i.test(detail) ? "" : " Upload a PNG, JPG, WEBP, or GIF up to 2MB.";
   return {
     url: null as string | null,
-    error: `Could not fetch a logo from the website URL. ${detail}${hint}`,
+    error: "Add a business logo. Upload a PNG, JPG, WEBP, or GIF up to 2MB.",
   };
 }
 

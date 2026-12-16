@@ -5,15 +5,36 @@ import { downloadPublicImage } from "@/lib/scrape-site";
 
 const TYPES: Record<string, string> = {
   "image/png": "png",
+  "image/x-png": "png",
   "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/pjpeg": "jpg",
   "image/webp": "webp",
   "image/gif": "gif",
 };
 
-async function writeImage(file: File, label: string) {
+type Upload = Blob & { name?: string; type?: string };
+
+export function asUpload(value: FormDataEntryValue | null): Upload | null {
+  if (!value || typeof value === "string") return null;
+  const file = value as Upload;
+  if (typeof file.size !== "number" || file.size <= 0 || typeof file.arrayBuffer !== "function") return null;
+  return file;
+}
+
+function extensionFor(file: Upload) {
+  const fromType = TYPES[(file.type || "").toLowerCase()];
+  if (fromType) return fromType;
+  const extension = (file.name || "").split(".").pop()?.toLowerCase() || "";
+  if (extension === "jpeg") return "jpg";
+  if (extension === "jpg" || extension === "png" || extension === "webp" || extension === "gif") return extension;
+  return "";
+}
+
+async function writeImage(file: Upload, label: string) {
   if (file.size === 0) return { url: null as string | null };
   if (file.size > 2 * 1024 * 1024) return { url: null, error: `${label} must be 2MB or smaller.` };
-  const extension = TYPES[file.type];
+  const extension = extensionFor(file);
   if (!extension) return { url: null, error: `${label} must be a PNG, JPG, WEBP, or GIF.` };
   const filename = `${randomUUID()}.${extension}`;
   const directory = path.join(process.cwd(), "public", "uploads");
@@ -46,12 +67,13 @@ export async function saveRemoteLogo(url: string) {
 }
 
 export async function saveLogo(file: FormDataEntryValue | null) {
-  if (!(file instanceof File) || file.size === 0) return { url: null as string | null };
-  return writeImage(file, "Logo");
+  const upload = asUpload(file);
+  if (!upload) return { url: null as string | null };
+  return writeImage(upload, "Logo");
 }
 
 export async function saveGallery(files: FormDataEntryValue[]) {
-  const images = files.filter((file): file is File => file instanceof File && file.size > 0).slice(0, 4);
+  const images = files.map((file) => asUpload(file)).filter((file): file is Upload => Boolean(file)).slice(0, 4);
   const urls: string[] = [];
   for (const file of images) {
     const saved = await writeImage(file, "Screenshot");

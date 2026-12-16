@@ -72,13 +72,35 @@ async function assertPublic(url: URL) {
   }
 }
 
-async function readPublic(url: URL, accept: string) {
+const BROWSER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
+
+function sniffImage(bytes: Uint8Array) {
+  if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 6 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) return "image/gif";
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return "";
+}
+
+async function readPublic(url: URL, accept: string, userAgent = "BlazlyBot/1.0") {
   let current = url;
   for (let hop = 0; hop < 4; hop += 1) {
     await assertPublic(current);
     const response = await fetch(current, {
       redirect: "manual",
-      headers: { Accept: accept, "User-Agent": "BlazlyBot/1.0" },
+      headers: { Accept: accept, "User-Agent": userAgent },
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
@@ -347,13 +369,14 @@ export async function downloadPublicImage(raw: string): Promise<{ bytes: Uint8Ar
     return { error: error instanceof Error ? error.message : "That logo address is not a valid URL." };
   }
   try {
-    const { response } = await readPublic(url, "image/png,image/jpeg,image/webp,image/gif,image/*,*/*");
-    const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-    if (!LOGO_TYPES.includes(type)) {
-      const shown = type || "an unsupported file";
+    const { response } = await readPublic(url, "image/png,image/jpeg,image/webp,image/gif,image/*,*/*", BROWSER_AGENT);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const headerType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const type = LOGO_TYPES.includes(headerType) ? headerType : sniffImage(bytes);
+    if (!type) {
+      const shown = headerType || "an unsupported file";
       return { error: `The logo from the website is ${shown}, which is not supported. Upload a PNG, JPG, WEBP, or GIF up to 2MB.` };
     }
-    const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.byteLength === 0) return { error: "The logo file from the website was empty." };
     if (bytes.byteLength > 2 * 1024 * 1024) return { error: "The logo from the website is larger than 2MB. Upload a smaller PNG, JPG, WEBP, or GIF." };
     return { bytes, type };
@@ -373,7 +396,7 @@ export async function findWebsiteLogo(raw: string): Promise<{ logoUrl: string } 
   const candidates: string[] = [];
   let pageError = "";
   try {
-    const { response, url } = await readPublic(page, "text/html,application/xhtml+xml");
+    const { response, url } = await readPublic(page, "text/html,application/xhtml+xml", BROWSER_AGENT);
     const type = response.headers.get("content-type") || "";
     if (type.includes("html") || type.includes("xml")) {
       const html = (await response.text()).slice(0, 250_000);
