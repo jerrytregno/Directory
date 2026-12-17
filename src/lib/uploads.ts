@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto";
 import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
+import { getSession } from "@/lib/auth";
+import { deleteWebsiteLogo, uploadWebsiteLogo } from "@/lib/logo-storage";
 import { downloadPublicImage } from "@/lib/scrape-site";
 
 const TYPES: Record<string, string> = {
@@ -76,29 +78,38 @@ export async function savePublicImage(file: File, label = "Image") {
   return writeImage(file, label);
 }
 
+async function logoOwnerId() {
+  const session = await getSession();
+  return session?.id || "";
+}
+
 export async function saveRemoteLogo(url: string) {
   const trimmed = url.trim();
   if (!trimmed) return { url: null as string | null, error: "No logo address was provided." };
   const image = await downloadPublicImage(trimmed);
   if ("error" in image) return { url: null as string | null, error: image.error };
-  const extension = TYPES[image.type];
-  if (!extension) return { url: null as string | null, error: "The logo must be a PNG, JPG, WEBP, or GIF." };
-  try {
-    const filename = `${randomUUID()}.${extension}`;
-    const directory = path.join(process.cwd(), "public", "uploads");
-    await mkdir(directory, { recursive: true });
-    await writeFile(path.join(directory, filename), Buffer.from(image.bytes));
-    return { url: `/uploads/${filename}`, error: null as string | null };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "The logo could not be saved.";
-    return { url: null as string | null, error: message };
+  const extension = TYPES[image.type] || sniffExtension(image.bytes);
+  if (!extension || !["png", "jpg", "webp", "gif"].includes(extension)) {
+    return { url: null as string | null, error: "The logo must be a PNG, JPG, WEBP, or GIF." };
   }
+  if (image.bytes.byteLength > 2 * 1024 * 1024) {
+    return { url: null as string | null, error: "Logo must be 2MB or smaller." };
+  }
+  const userId = await logoOwnerId();
+  if (!userId) return { url: null as string | null, error: "Sign in again before uploading a logo." };
+  return uploadWebsiteLogo(image.bytes, extension, userId);
 }
 
 export async function saveLogo(file: FormDataEntryValue | null) {
   const upload = asUpload(file);
-  if (!upload) return { url: null as string | null };
-  return writeImage(upload, "Logo");
+  if (!upload) return { url: null as string | null, error: null as string | null };
+  if (upload.size > 2 * 1024 * 1024) return { url: null as string | null, error: "Logo must be 2MB or smaller." };
+  const bytes = new Uint8Array(await upload.arrayBuffer());
+  const extension = extensionFor(upload) || sniffExtension(bytes);
+  if (!extension) return { url: null as string | null, error: "Logo must be a PNG, JPG, WEBP, or GIF." };
+  const userId = await logoOwnerId();
+  if (!userId) return { url: null as string | null, error: "Sign in again before uploading a logo." };
+  return uploadWebsiteLogo(bytes, extension, userId);
 }
 
 export async function saveGallery(files: FormDataEntryValue[]) {
@@ -113,7 +124,11 @@ export async function saveGallery(files: FormDataEntryValue[]) {
 }
 
 export async function deleteLogo(url: string | null | undefined) {
-  if (!url || !url.startsWith("/uploads/")) return;
-  const filename = path.basename(url);
-  await unlink(path.join(process.cwd(), "public", "uploads", filename)).catch(() => undefined);
+  if (!url) return;
+  if (url.startsWith("/uploads/")) {
+    const filename = path.basename(url);
+    await unlink(path.join(process.cwd(), "public", "uploads", filename)).catch(() => undefined);
+    return;
+  }
+  await deleteWebsiteLogo(url);
 }

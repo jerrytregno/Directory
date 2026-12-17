@@ -140,20 +140,20 @@ export async function resolveGallery(formData: FormData, current: string[]) {
 
 export async function resolveLogo(formData: FormData, currentUrl: string | null) {
   const uploaded = await saveLogo(formData.get("logo"));
-  if (uploaded.error) return { error: uploaded.error, url: currentUrl };
+  if (uploaded.error) return { error: uploaded.error, url: currentUrl, previousUrl: null as string | null };
 
   const remove = formString(formData, "removeLogo") === "on";
-  if (uploaded.url) {
-    await deleteLogo(currentUrl);
-    return { url: uploaded.url };
-  }
+  if (uploaded.url) return { url: uploaded.url, previousUrl: currentUrl };
+  if (remove) return { url: null, previousUrl: currentUrl };
+  return { url: currentUrl, previousUrl: null as string | null };
+}
 
-  if (remove) {
-    await deleteLogo(currentUrl);
-    return { url: null };
-  }
+export async function commitReplacedLogo(previousUrl: string | null | undefined, nextUrl: string | null) {
+  if (previousUrl && previousUrl !== nextUrl) await deleteLogo(previousUrl);
+}
 
-  return { url: currentUrl };
+export async function discardUploadedLogo(previousUrl: string | null | undefined, nextUrl: string | null) {
+  if (nextUrl && nextUrl !== previousUrl) await deleteLogo(nextUrl);
 }
 
 export async function findDuplicateWebsite(db: Firestore, key: string, ignoreId?: string) {

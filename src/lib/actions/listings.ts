@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { withUserFirestore } from "@/lib/request-db";
-import { buildListingWrite, createUniqueSlug, findDuplicateWebsite, readListingForm, resolveGallery, resolveLogo } from "@/lib/listing-data";
+import { buildListingWrite, commitReplacedLogo, createUniqueSlug, discardUploadedLogo, findDuplicateWebsite, readListingForm, resolveGallery, resolveLogo } from "@/lib/listing-data";
 import { deleteListing, getListing, insertListing, isPermissionDenied, updateListing } from "@/lib/store";
 import { forgetLaunch, getLiveLaunch, rememberLaunch } from "@/lib/live-launches";
 import { errorText, isNavigationError } from "@/lib/navigation-error";
-import { deleteLogo } from "@/lib/uploads";
+import { deleteLogo, saveRemoteLogo } from "@/lib/uploads";
 import type { ActionState } from "@/lib/types";
 import { formString, isUniqueConflict, websiteLogoUrl } from "@/lib/utils";
 
@@ -31,6 +31,16 @@ function publicLogoUrl(value: string) {
   }
 }
 
+async function storedLogo(remote: string) {
+  try {
+    const saved = await saveRemoteLogo(remote);
+    if (saved.url) return saved.url;
+  } catch {
+    // The website logo could not be copied. Keep the original address so the listing can still be saved.
+  }
+  return remote;
+}
+
 async function logoForNewListing(formData: FormData, websiteUrl: string) {
   const uploaded = await resolveLogo(formData, null);
   if (uploaded.url) return { url: uploaded.url, error: null as string | null };
@@ -38,10 +48,10 @@ async function logoForNewListing(formData: FormData, websiteUrl: string) {
 
   const removed = formString(formData, "removeLogo") === "on";
   const scraped = removed ? "" : publicLogoUrl(formString(formData, "scrapedLogoUrl"));
-  if (scraped) return { url: scraped, error: null as string | null };
+  if (scraped) return { url: await storedLogo(scraped), error: null as string | null };
 
   const favicon = websiteLogoUrl(websiteUrl);
-  if (favicon) return { url: favicon, error: null as string | null };
+  if (favicon) return { url: await storedLogo(favicon), error: null as string | null };
 
   return { url: null as string | null, error: null as string | null };
 }
@@ -172,7 +182,10 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
         };
       }
       const gallery = await resolveGallery(formData, existing.gallery);
-      if (gallery.error) return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
+      if (gallery.error) {
+        await discardUploadedLogo(existing.logoUrl, logo.url);
+        return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
+      }
 
       try {
         await updateListing(db, existing.id, {
@@ -184,8 +197,11 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
           rejectionNote: "",
         });
       } catch (error) {
+        await discardUploadedLogo(existing.logoUrl, logo.url);
         return { ok: false as const, state: caughtFailure(error) };
       }
+
+      await commitReplacedLogo(logo.previousUrl, logo.url);
 
       try {
         rememberLaunch({

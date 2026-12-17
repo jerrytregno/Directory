@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { withUserFirestore } from "@/lib/request-db";
-import { buildListingWrite, findDuplicateWebsite, readListingForm, resolveGallery, resolveLogo } from "@/lib/listing-data";
+import { buildListingWrite, commitReplacedLogo, discardUploadedLogo, findDuplicateWebsite, readListingForm, resolveGallery, resolveLogo } from "@/lib/listing-data";
 import {
   countListings,
   deleteCategory as removeCategory,
@@ -125,7 +125,10 @@ export async function adminUpdateListing(_prev: ActionState, formData: FormData)
     const logo = await resolveLogo(formData, existing.logoUrl);
     if (logo.error) return { ok: false as const, state: { fieldErrors: { logo: logo.error } } satisfies ActionState };
     const gallery = await resolveGallery(formData, existing.gallery);
-    if (gallery.error) return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
+    if (gallery.error) {
+      await discardUploadedLogo(existing.logoUrl, logo.url);
+      return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
+    }
 
     const statusRaw = formString(formData, "status");
     const status =
@@ -145,11 +148,13 @@ export async function adminUpdateListing(_prev: ActionState, formData: FormData)
         rejectionNote,
       });
     } catch (error) {
+      await discardUploadedLogo(existing.logoUrl, logo.url);
       const state = saveError(error);
       if (state) return { ok: false as const, state };
       throw error;
     }
 
+    await commitReplacedLogo(logo.previousUrl, logo.url);
     return { ok: true as const };
   });
 

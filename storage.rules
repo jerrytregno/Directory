@@ -6,7 +6,13 @@ service firebase.storage {
     }
 
     function isAdmin() {
-      return signedIn() && request.auth.token.email == "admin@blazly.com";
+      return signedIn() && (
+        request.auth.token.email == "admin@blazly.com" ||
+        (
+          firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
+          firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == "admin"
+        )
+      );
     }
 
     match /ads/{fileName} {
@@ -24,6 +30,23 @@ service firebase.storage {
         && request.resource.size < 2 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
       allow delete: if signedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    function ownsLogo(userId) {
+      return signedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    function validLogo() {
+      return request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|webp|gif)');
+    }
+
+    match /website-logos/{userId}/{fileName} {
+      allow read: if true;
+      allow create: if ownsLogo(userId) && validLogo();
+      allow update: if false;
+      allow delete: if ownsLogo(userId);
     }
   }
 }
