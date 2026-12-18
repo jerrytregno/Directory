@@ -1,8 +1,9 @@
 import type { Firestore } from "firebase/firestore";
 import { listingSchema, type ListingInput } from "@/lib/validators";
 import { deleteLogo, saveGallery, saveLogo } from "@/lib/uploads";
-import { findWebsiteOwner, getCategory, listCategories, slugExists } from "@/lib/store";
+import { getCategory, listCategories, slugExists } from "@/lib/store";
 import { buildSearchText, fieldErrorsFromZod, formString, slugify, websiteKey } from "@/lib/utils";
+import { readWebsiteClaim } from "@/lib/website-claim";
 import type { ActionState } from "@/lib/types";
 
 function optionalAddress(formData: FormData, key: string) {
@@ -156,6 +157,8 @@ export async function discardUploadedLogo(previousUrl: string | null | undefined
   if (nextUrl && nextUrl !== previousUrl) await deleteLogo(nextUrl);
 }
 
-export async function findDuplicateWebsite(db: Firestore, key: string, ignoreId?: string) {
-  return findWebsiteOwner(db, key, ignoreId);
+export async function findDuplicateWebsite(_db: Firestore, key: string, ignoreId?: string) {
+  const claim = await readWebsiteClaim(key, ignoreId);
+  if (claim?.status === "approved") return { id: claim.id };
+  return null;
 }

@@ -72,7 +72,15 @@ async function assertPublic(url: URL) {
   }
 }
 
-const BROWSER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
+const BROWSER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const CHALLENGE = /attention required|just a moment|verify you are human|verifying your browser|verifying connection|cf-browser-verification|enable javascript and cookies/i;
+
+class PageBlocked extends Error {
+  constructor() {
+    super("The website did not return a page.");
+    this.name = "PageBlocked";
+  }
+}
 
 function sniffImage(bytes: Uint8Array) {
   if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
@@ -94,22 +102,27 @@ function sniffImage(bytes: Uint8Array) {
   return "";
 }
 
-async function readPublic(url: URL, accept: string, userAgent = "BlazlyBot/1.0") {
+async function readPublic(url: URL, accept: string, userAgent = BROWSER_AGENT) {
   let current = url;
   for (let hop = 0; hop < 4; hop += 1) {
     await assertPublic(current);
     const response = await fetch(current, {
       redirect: "manual",
-      headers: { Accept: accept, "User-Agent": userAgent },
-      signal: AbortSignal.timeout(8000),
+      headers: {
+        Accept: accept,
+        "Accept-Language": "en-US,en;q=0.9",
+        "User-Agent": userAgent,
+      },
+      signal: AbortSignal.timeout(12000),
       cache: "no-store",
     });
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
-      if (!location) throw new Error("The website did not return a page.");
+      if (!location) throw new PageBlocked();
       current = cleanUrl(new URL(location, current).toString());
       continue;
     }
+    if (response.status === 401 || response.status === 403 || response.status === 429 || response.status === 503) throw new PageBlocked();
     if (!response.ok) throw new Error("The website did not return a page.");
     return { response, url: current };
   }
@@ -261,13 +274,85 @@ function siteIcon(html: string) {
   return icons[0]?.href || "";
 }
 
+function plainMarkdown(value: string) {
+  return decode(
+    value
+      .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/[#*_>`]/g, " "),
+  );
+}
+
+function readableLines(markdown: string) {
+  return markdown
+    .split(/\n+/)
+    .map((line) => plainMarkdown(line))
+    .filter((line) => line.length > 1);
+}
+
+async function scrapeFromReader(page: URL): Promise<ScrapedSite> {
+  await assertPublic(page);
+  const response = await fetch(`https://r.jina.ai/${page.toString()}`, {
+    headers: { Accept: "text/plain", "User-Agent": BROWSER_AGENT },
+    signal: AbortSignal.timeout(15000),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("The website did not return a page.");
+  const text = await response.text();
+  const title = (text.match(/^Title:\s*(.+)$/m)?.[1] || "").replace(/\s+/g, " ").trim();
+  const markdown = (text.includes("Markdown Content:") ? text.split("Markdown Content:").slice(1).join("Markdown Content:") : text).trim();
+  if (CHALLENGE.test(`${title}\n${markdown.slice(0, 1500)}`) || markdown.length < 80) {
+    throw new Error("The website did not return a page.");
+  }
+
+  const lines = readableLines(markdown);
+  const headingList = [...markdown.matchAll(/^#{1,3}\s+(.+)$/gm)]
+    .map((match) => plainMarkdown(match[1]))
+    .filter((item, index, all) => item.length > 2 && item.length < 90 && all.indexOf(item) === index)
+    .slice(0, 24);
+  const paragraph = lines.find((line) => line.length >= 40) || title;
+  const name = (title.replace(/\s+[|–—-]\s+.*$/, "") || page.hostname.replace(/^www\./, "")).slice(0, 80);
+  const links = [...markdown.matchAll(/https?:\/\/[^\s)]+/g)].map((match) => match[0]);
+  const contactEmail = (markdown.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] || "").slice(0, 120);
+
+  return {
+    name,
+    websiteUrl: page.toString(),
+    slogan: paragraph.slice(0, 180),
+    description: lines.filter((line) => line.length >= 40).slice(0, 4).join("\n\n").slice(0, 5000) || paragraph,
+    githubUrl: links.find((link) => /github\.com\//i.test(link)) || "",
+    demoVideoUrl: links.find((link) => /youtube\.com\/watch|youtu\.be\/|vimeo\.com\/\d+/i.test(link)) || "",
+    twitterUrl: links.find((link) => /(?:twitter\.com|x\.com)\//i.test(link)) || "",
+    linkedinUrl: links.find((link) => /linkedin\.com\//i.test(link)) || "",
+    contactEmail,
+    logoUrl: "",
+    categoryHint: "",
+    businessType: "",
+    industry: "",
+    region: "",
+    products: "",
+    headings: headingList.join("\n"),
+    sourceText: [`Section headings:\n${headingList.join("\n")}`, markdown].filter(Boolean).join("\n\n").slice(0, 14000),
+  };
+}
+
 export async function scrapeWebsite(raw: string): Promise<ScrapedSite> {
   const start = cleanUrl(raw);
-  const { response, url } = await readPublic(start, "text/html,application/xhtml+xml");
+  try {
+    return await scrapeHtml(start);
+  } catch (error) {
+    if (error instanceof Error && /not allowed|valid website URL|redirected too many times/i.test(error.message)) throw error;
+    return scrapeFromReader(start);
+  }
+}
+
+async function scrapeHtml(start: URL): Promise<ScrapedSite> {
+  const { response, url } = await readPublic(start, "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8");
   const type = response.headers.get("content-type") || "";
   if (!type.includes("html") && !type.includes("xml")) throw new Error("That address did not return a web page.");
   const html = (await response.text()).slice(0, 1_500_000);
   const title = meta(html, "og:title") || firstMatch(html, /<title[^>]*>([^<]+)<\/title>/i);
+  if (CHALLENGE.test(`${title}\n${html.slice(0, 1500)}`)) throw new PageBlocked();
   const description = meta(html, "og:description") || meta(html, "description");
   const paragraph = firstMatch(html, /<p[^>]*>([^<]{40,500})<\/p>/i);
   const name = title.replace(/\s+[|–—-]\s+.*$/, "").slice(0, 80);

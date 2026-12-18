@@ -9,6 +9,7 @@ import { deleteListing, getListing, insertListing, isPermissionDenied, updateLis
 import { forgetLaunch, getLiveLaunch, rememberLaunch } from "@/lib/live-launches";
 import { errorText, isNavigationError } from "@/lib/navigation-error";
 import { deleteLogo, saveRemoteLogo } from "@/lib/uploads";
+import { releaseUnapprovedWebsite } from "@/lib/website-claim";
 import type { ActionState } from "@/lib/types";
 import { formString, isUniqueConflict, websiteLogoUrl } from "@/lib/utils";
 
@@ -34,11 +35,14 @@ function publicLogoUrl(value: string) {
 async function storedLogo(remote: string) {
   try {
     const saved = await saveRemoteLogo(remote);
-    if (saved.url) return saved.url;
-  } catch {
-    // The website logo could not be copied. Keep the original address so the listing can still be saved.
+    if (saved.url) return { url: saved.url, error: null as string | null };
+    if (saved.error && /not configured|could not be uploaded|Sign in again/i.test(saved.error)) {
+      return { url: null as string | null, error: saved.error };
+    }
+  } catch (error) {
+    console.error("website logo copy failed", error instanceof Error ? error.message.split("\n")[0] : "copy failed");
   }
-  return remote;
+  return { url: remote, error: null as string | null };
 }
 
 async function logoForNewListing(formData: FormData, websiteUrl: string) {
@@ -48,10 +52,10 @@ async function logoForNewListing(formData: FormData, websiteUrl: string) {
 
   const removed = formString(formData, "removeLogo") === "on";
   const scraped = removed ? "" : publicLogoUrl(formString(formData, "scrapedLogoUrl"));
-  if (scraped) return { url: await storedLogo(scraped), error: null as string | null };
+  if (scraped) return storedLogo(scraped);
 
   const favicon = websiteLogoUrl(websiteUrl);
-  if (favicon) return { url: await storedLogo(favicon), error: null as string | null };
+  if (favicon) return storedLogo(favicon);
 
   return { url: null as string | null, error: null as string | null };
 }
@@ -105,7 +109,10 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
       }
 
       let slug = "";
+      let replacedLogo = "";
       try {
+        const replaced = await releaseUnapprovedWebsite(built.key);
+        replacedLogo = replaced && replaced.status !== "approved" ? replaced.logoUrl : "";
         slug = await createUniqueSlug(db, parsed.data.name);
         await insertListing(db, {
           ...built.data,
@@ -121,6 +128,8 @@ export async function createListing(_prev: ActionState, formData: FormData): Pro
         await Promise.all(gallery.urls.map((url) => deleteLogo(url)));
         return { ok: false as const, state: caughtFailure(error) };
       }
+
+      if (replacedLogo && replacedLogo !== logo.url) await deleteLogo(replacedLogo);
 
       try {
         rememberLaunch({
@@ -187,6 +196,7 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
         return { ok: false as const, state: { fieldErrors: { gallery: gallery.error } } satisfies ActionState };
       }
 
+      const replaced = await releaseUnapprovedWebsite(built.key, existing.id);
       try {
         await updateListing(db, existing.id, {
           ...built.data,
@@ -202,6 +212,9 @@ export async function updateOwnListing(_prev: ActionState, formData: FormData): 
       }
 
       await commitReplacedLogo(logo.previousUrl, logo.url);
+      if (replaced && replaced.status !== "approved" && replaced.logoUrl && replaced.logoUrl !== logo.url) {
+        await deleteLogo(replaced.logoUrl);
+      }
 
       try {
         rememberLaunch({

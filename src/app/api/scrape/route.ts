@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+
+export const maxDuration = 30;
 import { getSession } from "@/lib/auth";
 import { INDUSTRIES } from "@/lib/constants";
 import { readBusinessProfile } from "@/lib/gemini";

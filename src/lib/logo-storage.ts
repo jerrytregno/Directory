@@ -52,7 +52,9 @@ export async function uploadWebsiteLogo(bytes: Uint8Array, extension: string, us
           metadata: { firebaseStorageDownloadTokens: downloadToken },
         },
       });
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message.split("\n")[0] : "upload failed";
+    console.error("website logo upload failed", message);
     return { url: null as string | null, error: "The logo could not be uploaded. Check the image and try again." };
   }
 

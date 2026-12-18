@@ -16,6 +16,8 @@ import {
   updateListing,
   upsertCategory,
 } from "@/lib/store";
+import { archiveListingLogo } from "@/lib/logo-archive";
+import { releaseUnapprovedWebsite } from "@/lib/website-claim";
 import { deleteLogo } from "@/lib/uploads";
 import { forgetLaunch } from "@/lib/live-launches";
 import type { ActionState } from "@/lib/types";
@@ -50,7 +52,8 @@ export async function approveListing(formData: FormData) {
   const listing = await withUserFirestore(async (db) => {
     const existing = await getListing(db, id);
     if (!existing) return null;
-    await updateListing(db, id, { status: "approved", rejectionNote: "" });
+    const logoUrl = await archiveListingLogo(existing.logoUrl, existing.userId);
+    await updateListing(db, id, { status: "approved", rejectionNote: "", logoUrl });
     return existing;
   });
   if (!listing) redirect("/admin?error=Listing%20not%20found");
@@ -137,10 +140,13 @@ export async function adminUpdateListing(_prev: ActionState, formData: FormData)
     const verified = formString(formData, "verified") === "on";
     const rejectionNote = status === "rejected" ? formString(formData, "rejectionNote").trim().slice(0, 500) : "";
 
+    const logoUrl = status === "approved" ? await archiveListingLogo(logo.url, existing.userId) : logo.url;
+    await releaseUnapprovedWebsite(built.key, existing.id);
+
     try {
       await updateListing(db, existing.id, {
         ...built.data,
-        logoUrl: logo.url,
+        logoUrl,
         gallery: gallery.urls,
         status,
         featured,
@@ -148,13 +154,13 @@ export async function adminUpdateListing(_prev: ActionState, formData: FormData)
         rejectionNote,
       });
     } catch (error) {
-      await discardUploadedLogo(existing.logoUrl, logo.url);
+      await discardUploadedLogo(existing.logoUrl, logoUrl);
       const state = saveError(error);
       if (state) return { ok: false as const, state };
       throw error;
     }
 
-    await commitReplacedLogo(logo.previousUrl, logo.url);
+    await commitReplacedLogo(logo.previousUrl, logoUrl);
     return { ok: true as const };
   });
 
