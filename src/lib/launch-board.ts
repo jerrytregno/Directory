@@ -7,7 +7,6 @@ import { domainFromUrl } from "@/lib/utils";
 
 export type RankedLaunch = DevLaunch & { id: string; slug?: string };
 
-const LIMIT = 50;
 const HIDDEN_OWNERS = new Set(["admin@blazly.com", "submit.preview.blazly@gmail.com"]);
 
 type Scored = RankedLaunch & { source: "board" | "submission"; submittedAt: number };
@@ -35,7 +34,7 @@ function rank(items: Scored[]) {
   const board = items
     .filter((item) => item.source === "board")
     .sort((a, b) => b.votes - a.votes);
-  return [...submissions, ...board].slice(0, LIMIT).map((item, index) => ({ ...item, rank: index + 1 }));
+  return [...submissions, ...board].map((item, index) => ({ ...item, rank: index + 1 }));
 }
 
 function addSubmission(board: Scored[], item: Omit<Scored, "rank" | "votes" | "source"> & { votes?: number }) {

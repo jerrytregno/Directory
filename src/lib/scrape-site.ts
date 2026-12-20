@@ -1,5 +1,7 @@
 import { lookup } from "dns/promises";
 import { isIP } from "net";
+import { describeKnownWebsite } from "@/lib/gemini";
+import { websiteLogoUrl } from "@/lib/utils";
 
 export type ScrapedSite = {
   name: string;
@@ -290,20 +292,51 @@ function readableLines(markdown: string) {
     .filter((line) => line.length > 1);
 }
 
-async function scrapeFromReader(page: URL): Promise<ScrapedSite> {
+function readableName(page: URL) {
+  const brand = page.hostname.replace(/^www\./, "").split(".")[0] || page.hostname;
+  return brand
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
+    .slice(0, 80);
+}
+
+function draftFromAddress(page: URL, known?: { name: string; shortDescription: string; description: string } | null): ScrapedSite {
+  const name = (known?.name || readableName(page)).slice(0, 80);
+  const slogan = (known?.shortDescription || "").slice(0, 180);
+  const description = (known?.description || slogan).slice(0, 5000);
+  return {
+    name,
+    websiteUrl: page.toString(),
+    slogan,
+    description,
+    githubUrl: "",
+    demoVideoUrl: "",
+    twitterUrl: "",
+    linkedinUrl: "",
+    contactEmail: "",
+    logoUrl: websiteLogoUrl(page.toString()) || "",
+    categoryHint: "",
+    businessType: "",
+    industry: "",
+    region: "",
+    products: "",
+    headings: "",
+    sourceText: [name, slogan, description].filter(Boolean).join("\n\n").slice(0, 14000),
+  };
+}
+
+async function scrapeFromReader(page: URL): Promise<ScrapedSite | null> {
   await assertPublic(page);
   const response = await fetch(`https://r.jina.ai/${page.toString()}`, {
-    headers: { Accept: "text/plain", "User-Agent": BROWSER_AGENT },
-    signal: AbortSignal.timeout(15000),
+    headers: { Accept: "text/plain", "User-Agent": BROWSER_AGENT, "X-Timeout": "20" },
+    signal: AbortSignal.timeout(28000),
     cache: "no-store",
   });
-  if (!response.ok) throw new Error("The website did not return a page.");
+  if (!response.ok) return null;
   const text = await response.text();
   const title = (text.match(/^Title:\s*(.+)$/m)?.[1] || "").replace(/\s+/g, " ").trim();
   const markdown = (text.includes("Markdown Content:") ? text.split("Markdown Content:").slice(1).join("Markdown Content:") : text).trim();
-  if (CHALLENGE.test(`${title}\n${markdown.slice(0, 1500)}`) || markdown.length < 80) {
-    throw new Error("The website did not return a page.");
-  }
+  if (CHALLENGE.test(`${title}\n${markdown.slice(0, 1500)}`) || markdown.length < 80) return null;
 
   const lines = readableLines(markdown);
   const headingList = [...markdown.matchAll(/^#{1,3}\s+(.+)$/gm)]
@@ -342,8 +375,11 @@ export async function scrapeWebsite(raw: string): Promise<ScrapedSite> {
     return await scrapeHtml(start);
   } catch (error) {
     if (error instanceof Error && /not allowed|valid website URL|redirected too many times/i.test(error.message)) throw error;
-    return scrapeFromReader(start);
   }
+  const read = await scrapeFromReader(start).catch(() => null);
+  if (read) return read;
+  const known = await describeKnownWebsite(start.toString()).catch(() => null);
+  return draftFromAddress(start, known);
 }
 
 async function scrapeHtml(start: URL): Promise<ScrapedSite> {

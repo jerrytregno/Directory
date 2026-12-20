@@ -686,26 +686,37 @@ function CreateListingForm({ returnTo }: { returnTo?: string }) {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-glow">Your website</p>
         <h2 className="mt-3 text-4xl font-extrabold tracking-tight">Add a site to SaaSListingHub</h2>
         <p className="mt-3 text-base leading-7 text-muted">Enter the address. We read what the site shares, then open the form so you can fill anything that was left blank.</p>
-        <form noValidate onSubmit={readWebsite} className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <label className="sr-only" htmlFor="launch-url">
-            Website name
-          </label>
-          <input
-            id="launch-url"
-            type="text"
-            inputMode="url"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            value={launchUrl}
-            placeholder="https://"
-            onChange={(event) => setLaunchUrl(event.target.value)}
-            className={`${inputClass} h-14 flex-1 rounded-2xl px-4 text-base`}
-          />
-          <button type="submit" className={`${buttonClass} h-14 rounded-2xl px-6`} disabled={scraping}>
-            {scraping ? "Reading the site..." : "Continue"}
-          </button>
-        </form>
+        <div className="mt-6">
+          <form noValidate onSubmit={readWebsite} className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div className="min-w-0 flex-1">
+              <label className="sr-only" htmlFor="launch-url">
+                Website name
+              </label>
+              <input
+                id="launch-url"
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={launchUrl}
+                placeholder="https://"
+                onChange={(event) => setLaunchUrl(event.target.value)}
+                className={`${inputClass} h-14 w-full rounded-2xl px-4 text-base`}
+              />
+              <Link
+                href={returnTo ? `${returnTo}/manual` : "/submit/manual"}
+                className="mt-1.5 inline-block text-sm font-medium text-pine underline-offset-2 hover:underline"
+                onClick={() => sessionStorage.removeItem(SCRAPE_DRAFT_KEY)}
+              >
+                Submit manually
+              </Link>
+            </div>
+            <button type="submit" className={`${buttonClass} h-14 shrink-0 rounded-2xl px-6`} disabled={scraping}>
+              {scraping ? "Reading the site..." : "Continue"}
+            </button>
+          </form>
+        </div>
         {scrapeError ? <p className="mt-3 text-sm text-rose">{scrapeError}</p> : null}
       </section>
     </div>

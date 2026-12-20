@@ -187,3 +187,50 @@ ${text.slice(0, 12000)}`;
   }
   return null;
 }
+
+export async function describeKnownWebsite(url: string) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  const prompt = `Describe this public website: ${url}
+Return JSON only:
+{"name":"","shortDescription":"","description":""}
+name is the business or product name, not the full page title.
+shortDescription is one sentence, 20 to 180 characters, about what the site offers.
+description is two or three plain sentences.
+Use public information about this exact website. If you do not know it, set name from the domain and leave the other fields empty. Do not invent products, prices, or contact details.`;
+
+  for (const model of MODELS) {
+    for (const useSearch of [true, false]) {
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key,
+          },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            ...(useSearch ? { tools: [{ google_search: {} }] } : {}),
+            generationConfig: { temperature: 0.1 },
+          }),
+          signal: AbortSignal.timeout(15000),
+          cache: "no-store",
+        });
+        if (!response.ok) continue;
+        const data = (await response.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+        const reply = data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
+        const start = reply.indexOf("{");
+        const end = reply.lastIndexOf("}");
+        if (start < 0 || end < start) continue;
+        const record = JSON.parse(reply.slice(start, end + 1)) as Record<string, unknown>;
+        const name = clip(record.name, 80);
+        const shortDescription = clip(record.shortDescription, 180);
+        const description = typeof record.description === "string" ? record.description.trim().slice(0, 5000) : "";
+        if (name || shortDescription || description) return { name, shortDescription, description };
+      } catch {
+        continue;
+      }
+    }
+  }
+  return null;
+}
