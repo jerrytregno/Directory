@@ -11,6 +11,8 @@ const styles: Record<string, string> = {
   active: "bg-mist text-pine",
   completed: "bg-sand text-ink",
   inactive: "bg-sand text-muted",
+  paid: "bg-mist text-pine",
+  unpaid: "bg-sand text-muted",
 };
 
 const labels: Record<string, string> = {
@@ -26,6 +28,8 @@ const labels: Record<string, string> = {
   active: "Active",
   completed: "Completed",
   inactive: "Inactive",
+  paid: "Paid",
+  unpaid: "Not paid",
 };
 
 export function StatusBadge({ status }: { status: string }) {

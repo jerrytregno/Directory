@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Notice } from "@/components/Notice";
 import { BulkDirectoryOrderForm } from "@/components/pricing/BulkDirectoryOrderForm";
 import { getSession } from "@/lib/auth";
+import { fulfillCheckoutSession } from "@/lib/payments";
 import { bulkPlan } from "@/lib/pricing-plans";
 
 export const metadata: Metadata = {
@@ -15,9 +16,16 @@ export const metadata: Metadata = {
 export default async function BulkDirectoryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paid?: string; canceled?: string }>;
+  searchParams: Promise<{ paid?: string; canceled?: string; session_id?: string }>;
 }) {
   const [session, params] = await Promise.all([getSession(), searchParams]);
+  if (params.paid === "1" && params.session_id) {
+    try {
+      await fulfillCheckoutSession(params.session_id);
+    } catch {
+      // The webhook remains the source of truth if this confirmation lookup fails.
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">

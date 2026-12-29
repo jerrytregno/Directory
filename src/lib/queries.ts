@@ -13,6 +13,7 @@ import {
   type UserRecord,
 } from "@/lib/store";
 import { PAGE_SIZE } from "@/lib/constants";
+import { loadPaidListingPayments, paidListingIds } from "@/lib/payments";
 import { websiteKey } from "@/lib/utils";
 
 const SYSTEM_ACCOUNTS = new Set(["admin@blazly.com", "submit.preview.blazly@gmail.com"]);
@@ -56,6 +57,7 @@ export type ManagedListing = ListingCardData & {
   uniqueVisitors: number;
   category: { id: string; name: string; slug: string };
   user: { id: string; name: string; email: string };
+  paid: boolean;
 };
 
 const loadCategories = cache(async () => listCategories(getPublicDb()));
@@ -207,6 +209,7 @@ function toManaged(
     uniqueVisitors: listing.uniqueVisitors,
     category: { id: category.id, name: category.name, slug: category.slug },
     user: { id: listing.userId, name: listing.ownerName, email: listing.ownerEmail },
+    paid: false,
   };
 }
 
@@ -445,6 +448,8 @@ export async function getAdminListings(options: { q?: string; status?: string; p
   const status =
     options.status === "pending" || options.status === "approved" || options.status === "rejected" ? options.status : "";
   let listings = await loadAllListings();
+  const paidIds = paidListingIds(listings, await loadPaidListingPayments());
+  listings = listings.map((listing) => ({ ...listing, paid: paidIds.has(listing.id) }));
   if (status) listings = listings.filter((listing) => listing.status === status);
   if (q) {
     listings = listings.filter((listing) =>

@@ -88,6 +88,7 @@ export default async function AdminPage({
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-semibold">{listing.name}</h2>
               <StatusBadge status={listing.status} />
+              <StatusBadge status={listing.paid ? "paid" : "unpaid"} />
               {listing.featured ? <StatusBadge status="featured" /> : null}
             </div>
             <p className="mt-1 text-sm text-muted">

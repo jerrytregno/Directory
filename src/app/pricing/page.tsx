@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Notice } from "@/components/Notice";
 import { PricingPlanButton } from "@/components/pricing/PricingPlanButton";
+import { fulfillCheckoutSession } from "@/lib/payments";
 import { buttonClass } from "@/lib/styles";
 import { pricingPlans } from "@/lib/pricing-plans";
 
@@ -38,9 +39,16 @@ function CheckIcon() {
 export default async function PricingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paid?: string; canceled?: string }>;
+  searchParams: Promise<{ paid?: string; canceled?: string; session_id?: string }>;
 }) {
   const params = await searchParams;
+  if (params.paid === "1" && params.session_id) {
+    try {
+      await fulfillCheckoutSession(params.session_id);
+    } catch {
+      // The webhook remains the source of truth if this confirmation lookup fails.
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">

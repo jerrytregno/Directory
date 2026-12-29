@@ -1,47 +1,10 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getAdminDb } from "@/lib/firebase-admin";
-import { bulkPlan, getPaidPlan } from "@/lib/pricing-plans";
+import { recordCheckout } from "@/lib/payments";
 import { getStripe } from "@/lib/stripe";
 
 export const runtime = "nodejs";
-
-function amountFromPlan(planId: string) {
-  if (planId === bulkPlan.id) return bulkPlan;
-  return getPaidPlan(planId);
-}
-
-async function recordCheckout(session: Stripe.Checkout.Session, paymentStatus: string) {
-  const planId = session.metadata?.planId ?? "";
-  const plan = amountFromPlan(planId);
-  const listingCredits = Number(session.metadata?.listingCredits ?? plan?.listingCredits ?? 0);
-  const now = new Date();
-  const db = getAdminDb();
-
-  await db
-    .collection("payments")
-    .doc(session.id)
-    .set(
-      {
-        userId: session.metadata?.userId || session.client_reference_id || "",
-        planId,
-        planName: session.metadata?.planName || plan?.name || "",
-        amount: plan?.amount ?? (session.amount_total ?? 0) / 100,
-        amountCents: session.amount_total ?? plan?.amountCents ?? 0,
-        currency: session.currency ?? "usd",
-        stripeSessionId: session.id,
-        listingCredits,
-        remainingCredits: paymentStatus === "paid" ? listingCredits : 0,
-        customerName: session.metadata?.customerName ?? "",
-        customerEmail: session.customer_details?.email || session.customer_email || "",
-        websiteUrl: session.metadata?.websiteUrl ?? "",
-        paymentStatus,
-        createdAt: now,
-        updatedAt: now,
-      },
-      { merge: true },
-    );
-}
 
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
@@ -64,7 +27,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, duplicate: true });
   }
 
-  if (event.type === "checkout.session.completed") {
+  if (
+    event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded"
+  ) {
     const session = event.data.object as Stripe.Checkout.Session;
     await recordCheckout(session, session.payment_status === "paid" ? "paid" : "pending");
   }
