@@ -207,7 +207,6 @@ export function SiteHeader({ user }: { user: HeaderUser }) {
   const [open, setOpen] = useState(false);
   const links = [
     { href: "/", label: "Directory" },
-    { href: "/categories", label: "Categories" },
     {
       href: user?.role === "admin" ? "/admin/submit" : "/submit",
       label: "Submit a listing",
