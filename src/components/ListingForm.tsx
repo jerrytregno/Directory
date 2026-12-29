@@ -1,6 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { adminUpdateListing } from "@/lib/actions/admin";
@@ -10,10 +16,22 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field } from "@/components/Field";
 import { ListingLogo } from "@/components/ListingLogo";
 import { Notice } from "@/components/Notice";
-import { collectFormProblems, countWords, descriptionWordProblem, SubmissionAlert, taglineProblem, withLiveDescriptionErrors } from "@/components/SubmissionAlert";
+import {
+  collectFormProblems,
+  countWords,
+  descriptionWordProblem,
+  SubmissionAlert,
+  taglineProblem,
+  withLiveDescriptionErrors,
+} from "@/components/SubmissionAlert";
 import { errorText, isNavigationError } from "@/lib/navigation-error";
 import { INDUSTRIES } from "@/lib/constants";
-import { buttonClass, buttonSecondaryClass, inputClass, submissionPanelClass } from "@/lib/styles";
+import {
+  buttonClass,
+  buttonSecondaryClass,
+  inputClass,
+  submissionPanelClass,
+} from "@/lib/styles";
 import { initialActionState, type ActionState } from "@/lib/types";
 
 export type ListingFormValues = {
@@ -71,7 +89,14 @@ export function ListingForm({
     return <ScrapedManualForm categories={categories} returnTo={returnTo} />;
   }
 
-  return <ListingFields mode={mode} categories={categories} listing={listing} returnTo={returnTo} />;
+  return (
+    <ListingFields
+      mode={mode}
+      categories={categories}
+      listing={listing}
+      returnTo={returnTo}
+    />
+  );
 }
 
 function ListingFields({
@@ -85,16 +110,26 @@ function ListingFields({
   listing?: ListingFormValues;
   returnTo?: string;
 }) {
-  const action = mode === "create" ? createListing : mode === "admin" ? adminUpdateListing : updateOwnListing;
-  const [state, formAction, pending] = useActionState(async (previous: ActionState, formData: FormData) => {
-    try {
-      return await action(previous, formData);
-    } catch (error) {
-      if (isNavigationError(error)) throw error;
-      return { error: errorText(error, "Submission failed.") };
-    }
-  }, initialActionState);
-  const [preview, setPreview] = useState<string | null>(listing?.logoUrl ?? null);
+  const action =
+    mode === "create"
+      ? createListing
+      : mode === "admin"
+        ? adminUpdateListing
+        : updateOwnListing;
+  const [state, formAction, pending] = useActionState(
+    async (previous: ActionState, formData: FormData) => {
+      try {
+        return await action(previous, formData);
+      } catch (error) {
+        if (isNavigationError(error)) throw error;
+        return { error: errorText(error, "Submission failed.") };
+      }
+    },
+    initialActionState,
+  );
+  const [preview, setPreview] = useState<string | null>(
+    listing?.logoUrl ?? null,
+  );
   const [remoteLogo, setRemoteLogo] = useState(listing?.logoUrl ?? "");
   const [fetchingLogo, setFetchingLogo] = useState(false);
   const [logoStatus, setLogoStatus] = useState("");
@@ -109,30 +144,51 @@ function ListingFields({
   const [logoFileChosen, setLogoFileChosen] = useState(false);
   const logoFileRef = useRef<File | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const baseErrors = Object.keys(clientErrors).length > 0 ? clientErrors : (state.fieldErrors ?? {});
-  const liveErrors = withLiveDescriptionErrors(baseErrors, { ...descriptionText, tagline: taglineText });
+  const baseErrors =
+    Object.keys(clientErrors).length > 0
+      ? clientErrors
+      : (state.fieldErrors ?? {});
+  const liveErrors = withLiveDescriptionErrors(baseErrors, {
+    ...descriptionText,
+    tagline: taglineText,
+  });
   const errors =
-    logoFileChosen && liveErrors.logo && /could not fetch a logo|did not return a page/i.test(liveErrors.logo)
-      ? Object.fromEntries(Object.entries(liveErrors).filter(([key]) => key !== "logo"))
+    logoFileChosen &&
+    liveErrors.logo &&
+    /could not fetch a logo|did not return a page/i.test(liveErrors.logo)
+      ? Object.fromEntries(
+          Object.entries(liveErrors).filter(([key]) => key !== "logo"),
+        )
       : liveErrors;
-  const summaryError = Object.keys(clientErrors).length > 0 ? undefined : state.error;
-  const categoryName = categories.find((category) => category.id === listing?.categoryId)?.name || listing?.categoryLabel || "";
+  const summaryError =
+    Object.keys(clientErrors).length > 0 ? undefined : state.error;
+  const categoryName =
+    categories.find((category) => category.id === listing?.categoryId)?.name ||
+    listing?.categoryLabel ||
+    "";
 
   useEffect(() => {
     if (Object.keys(clientErrors).length === 0) return;
-    document.getElementById("submission-error")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document
+      .getElementById("submission-error")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [clientErrors]);
 
   useEffect(() => {
     if (!state.error && !state.fieldErrors) return;
     setAlertTitle("Submission failed.");
     setLogoFileChosen(false);
-    setClientErrors((current) => (Object.keys(current).length > 0 ? {} : current));
-    document.getElementById("submission-error")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setClientErrors((current) =>
+      Object.keys(current).length > 0 ? {} : current,
+    );
+    document
+      .getElementById("submission-error")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [state]);
 
   async function fetchLogoFromWebsite() {
-    const input = formRef.current?.querySelector<HTMLInputElement>("#websiteUrl");
+    const input =
+      formRef.current?.querySelector<HTMLInputElement>("#websiteUrl");
     const address = websiteAddress(input?.value || "");
     let hostname = "";
     try {
@@ -143,7 +199,9 @@ function ListingFields({
     if (!hostname || !hostname.includes(".")) {
       setLogoStatus("");
       setAlertTitle("Could not fetch the logo.");
-      setClientErrors({ websiteUrl: "Enter a website URL so we can fetch the logo." });
+      setClientErrors({
+        websiteUrl: "Enter a website URL so we can fetch the logo.",
+      });
       return;
     }
     setFetchingLogo(true);
@@ -154,9 +212,14 @@ function ListingFields({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: address }),
       });
-      const data = (await response.json().catch(() => null)) as { logoUrl?: string; error?: string } | null;
+      const data = (await response.json().catch(() => null)) as {
+        logoUrl?: string;
+        error?: string;
+      } | null;
       if (!response.ok || !data?.logoUrl) {
-        setLogoStatus("Could not fetch a logo from the website. You can upload one, or submit with the logo already on the form.");
+        setLogoStatus(
+          "Could not fetch a logo from the website. You can upload one, or submit with the logo already on the form.",
+        );
         return;
       }
       setRemoteLogo(data.logoUrl);
@@ -167,9 +230,13 @@ function ListingFields({
         delete next.logo;
         return next;
       });
-      setLogoStatus("Logo fetched from the website URL. You can still upload a different image.");
+      setLogoStatus(
+        "Logo fetched from the website URL. You can still upload a different image.",
+      );
     } catch {
-      setLogoStatus("Could not fetch a logo from the website. You can upload one, or submit with the logo already on the form.");
+      setLogoStatus(
+        "Could not fetch a logo from the website. You can upload one, or submit with the logo already on the form.",
+      );
     } finally {
       setFetchingLogo(false);
     }
@@ -219,14 +286,27 @@ function ListingFields({
       autoCapitalize="off"
       data-gramm="false"
     >
-      {listing?.id ? <input type="hidden" name="id" value={listing.id} /> : null}
-      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
-      {mode === "create" ? <input type="hidden" name="scrapedLogoUrl" value={remoteLogo} /> : null}
-      {mode !== "admin" ? <input type="hidden" name="industry" value={listing?.industry ?? ""} /> : null}
-      <SubmissionAlert title={alertTitle} error={summaryError} fieldErrors={errors} />
+      {listing?.id ? (
+        <input type="hidden" name="id" value={listing.id} />
+      ) : null}
+      {returnTo ? (
+        <input type="hidden" name="returnTo" value={returnTo} />
+      ) : null}
+      {mode === "create" ? (
+        <input type="hidden" name="scrapedLogoUrl" value={remoteLogo} />
+      ) : null}
+      {mode !== "admin" ? (
+        <input type="hidden" name="industry" value={listing?.industry ?? ""} />
+      ) : null}
+      <SubmissionAlert
+        title={alertTitle}
+        error={summaryError}
+        fieldErrors={errors}
+      />
       {mode === "owner" ? (
         <Notice tone="info">
-          Saving sends this listing back to pending. It stays off the public directory until an admin approves it again.
+          Saving sends this listing back to pending. It stays off the public
+          directory until an admin approves it again.
         </Notice>
       ) : null}
       {mode === "create" ? (
@@ -238,25 +318,91 @@ function ListingFields({
       ) : null}
 
       <div className="grid gap-5">
-        <Field label="Business / product name" htmlFor="name" error={errors.name}>
-          <input id="name" name="name" required minLength={2} maxLength={80} defaultValue={listing?.name} className={inputClass} />
+        <Field
+          label="Business / product name"
+          htmlFor="name"
+          error={errors.name}
+        >
+          <input
+            id="name"
+            name="name"
+            required
+            minLength={2}
+            maxLength={80}
+            defaultValue={listing?.name}
+            className={inputClass}
+          />
         </Field>
-        <Field label="Website URL" htmlFor="websiteUrl" error={errors.websiteUrl} hint="The domain is used to block duplicate submissions.">
-          <input id="websiteUrl" name="websiteUrl" type="url" required defaultValue={shownUrl(listing?.websiteUrl)} placeholder="https://" className={inputClass} />
+        <Field
+          label="Website URL"
+          htmlFor="websiteUrl"
+          error={errors.websiteUrl}
+          hint="The domain is used to block duplicate submissions."
+        >
+          <input
+            id="websiteUrl"
+            name="websiteUrl"
+            type="url"
+            required
+            defaultValue={shownUrl(listing?.websiteUrl)}
+            placeholder="https://"
+            className={inputClass}
+          />
         </Field>
         <Field label="Category" htmlFor="categoryId" error={errors.categoryId}>
-          <input id="categoryId" name="categoryId" required minLength={2} maxLength={80} defaultValue={categoryName} className={inputClass} />
+          <input
+            id="categoryId"
+            name="categoryId"
+            required
+            minLength={2}
+            maxLength={80}
+            defaultValue={categoryName}
+            className={inputClass}
+          />
         </Field>
-        <Field label="Business type" htmlFor="businessType" error={errors.businessType}>
-          <input id="businessType" name="businessType" required minLength={2} maxLength={40} defaultValue={listing?.businessType ?? ""} className={inputClass} />
+        <Field
+          label="Business type"
+          htmlFor="businessType"
+          error={errors.businessType}
+        >
+          <input
+            id="businessType"
+            name="businessType"
+            required
+            minLength={2}
+            maxLength={40}
+            defaultValue={listing?.businessType ?? ""}
+            className={inputClass}
+          />
         </Field>
-        <Field label="Region (optional)" htmlFor="region" error={errors.region} hint="Where the business is based, or the places it serves. Leave this blank if it does not apply.">
-          <input id="region" name="region" maxLength={80} defaultValue={listing?.region ?? ""} className={inputClass} />
+        <Field
+          label="Region (optional)"
+          htmlFor="region"
+          error={errors.region}
+          hint="Where the business is based, or the places it serves. Leave this blank if it does not apply."
+        >
+          <input
+            id="region"
+            name="region"
+            maxLength={80}
+            defaultValue={listing?.region ?? ""}
+            className={inputClass}
+          />
         </Field>
         {mode === "admin" ? (
           <>
-            <Field label="Industry" htmlFor="industry" error={errors.industry} hint="Optional. Kept for a later subcategory layer.">
-              <select id="industry" name="industry" defaultValue={listing?.industry ?? ""} className={inputClass}>
+            <Field
+              label="Industry"
+              htmlFor="industry"
+              error={errors.industry}
+              hint="Optional. Kept for a later subcategory layer."
+            >
+              <select
+                id="industry"
+                name="industry"
+                defaultValue={listing?.industry ?? ""}
+                className={inputClass}
+              >
                 <option value="">Not set</option>
                 {INDUSTRIES.map((industry) => (
                   <option key={industry} value={industry}>
@@ -267,8 +413,19 @@ function ListingFields({
             </Field>
           </>
         ) : null}
-        <Field label="Contact email" htmlFor="contactEmail" error={errors.contactEmail} hint="Optional. Shown on the public listing so people can reach you.">
-          <input id="contactEmail" name="contactEmail" type="email" defaultValue={listing?.contactEmail} className={inputClass} />
+        <Field
+          label="Contact email"
+          htmlFor="contactEmail"
+          error={errors.contactEmail}
+          hint="Optional. Shown on the public listing so people can reach you."
+        >
+          <input
+            id="contactEmail"
+            name="contactEmail"
+            type="email"
+            defaultValue={listing?.contactEmail}
+            className={inputClass}
+          />
         </Field>
       </div>
 
@@ -280,54 +437,171 @@ function ListingFields({
       <ShortDescriptionField
         defaultValue={listing?.shortDescription || ""}
         error={errors.shortDescription}
-        onValueChange={(shortDescription) => setDescriptionText((current) => ({ ...current, shortDescription }))}
+        onValueChange={(shortDescription) =>
+          setDescriptionText((current) => ({ ...current, shortDescription }))
+        }
       />
       <FullDescriptionField
         defaultValue={listing?.fullDescription || ""}
         error={errors.fullDescription}
-        onValueChange={(fullDescription) => setDescriptionText((current) => ({ ...current, fullDescription }))}
+        onValueChange={(fullDescription) =>
+          setDescriptionText((current) => ({ ...current, fullDescription }))
+        }
       />
-      <Field label="Products or services" htmlFor="products" error={errors.products} hint="Put one product or service on each line.">
-        <textarea id="products" name="products" required minLength={2} maxLength={2000} rows={4} defaultValue={listing?.products} className={inputClass} />
+      <Field
+        label="Products or services"
+        htmlFor="products"
+        error={errors.products}
+        hint="Put one product or service on each line."
+      >
+        <textarea
+          id="products"
+          name="products"
+          required
+          minLength={2}
+          maxLength={2000}
+          rows={4}
+          defaultValue={listing?.products}
+          className={inputClass}
+        />
       </Field>
-      <Field label="Features" htmlFor="features" error={errors.features} hint="Put one feature on each line.">
-        <textarea id="features" name="features" required minLength={2} maxLength={2000} rows={4} defaultValue={listing?.features} className={inputClass} />
+      <Field
+        label="Features"
+        htmlFor="features"
+        error={errors.features}
+        hint="Put one feature on each line."
+      >
+        <textarea
+          id="features"
+          name="features"
+          required
+          minLength={2}
+          maxLength={2000}
+          rows={4}
+          defaultValue={listing?.features}
+          className={inputClass}
+        />
       </Field>
-      <Field label="Benefits (optional)" htmlFor="benefits" error={errors.benefits} hint="Put one benefit on each line. Leave this blank if you don't have any.">
-        <textarea id="benefits" name="benefits" maxLength={2000} rows={4} defaultValue={listing?.benefits} className={inputClass} />
+      <Field
+        label="Benefits (optional)"
+        htmlFor="benefits"
+        error={errors.benefits}
+        hint="Put one benefit on each line. Leave this blank if you don't have any."
+      >
+        <textarea
+          id="benefits"
+          name="benefits"
+          maxLength={2000}
+          rows={4}
+          defaultValue={listing?.benefits}
+          className={inputClass}
+        />
       </Field>
-      <Field label="Tags" htmlFor="tags" error={errors.tags} hint="Separate keywords with commas.">
-        <input id="tags" name="tags" required minLength={2} maxLength={200} defaultValue={listing?.tags} className={inputClass} />
+      <Field
+        label="Tags"
+        htmlFor="tags"
+        error={errors.tags}
+        hint="Separate keywords with commas."
+      >
+        <input
+          id="tags"
+          name="tags"
+          required
+          minLength={2}
+          maxLength={200}
+          defaultValue={listing?.tags}
+          className={inputClass}
+        />
       </Field>
 
       <div className="grid gap-5">
-        <Field label="Twitter / X URL" htmlFor="twitterUrl" error={errors.twitterUrl}>
-          <input id="twitterUrl" name="twitterUrl" type="url" defaultValue={shownUrl(listing?.twitterUrl)} placeholder="https://" className={inputClass} />
+        <Field
+          label="Twitter / X URL"
+          htmlFor="twitterUrl"
+          error={errors.twitterUrl}
+        >
+          <input
+            id="twitterUrl"
+            name="twitterUrl"
+            type="url"
+            defaultValue={shownUrl(listing?.twitterUrl)}
+            placeholder="https://"
+            className={inputClass}
+          />
         </Field>
-        <Field label="LinkedIn URL" htmlFor="linkedinUrl" error={errors.linkedinUrl}>
-          <input id="linkedinUrl" name="linkedinUrl" type="url" defaultValue={shownUrl(listing?.linkedinUrl)} placeholder="https://" className={inputClass} />
+        <Field
+          label="LinkedIn URL"
+          htmlFor="linkedinUrl"
+          error={errors.linkedinUrl}
+        >
+          <input
+            id="linkedinUrl"
+            name="linkedinUrl"
+            type="url"
+            defaultValue={shownUrl(listing?.linkedinUrl)}
+            placeholder="https://"
+            className={inputClass}
+          />
         </Field>
-        <Field label="Product Hunt URL (optional)" htmlFor="productHuntUrl" error={errors.productHuntUrl} hint="Leave this blank if the product is not on Product Hunt.">
-          <input id="productHuntUrl" name="productHuntUrl" type="url" defaultValue={shownUrl(listing?.productHuntUrl)} placeholder="https://" className={inputClass} />
+        <Field
+          label="Product Hunt URL (optional)"
+          htmlFor="productHuntUrl"
+          error={errors.productHuntUrl}
+          hint="Leave this blank if the product is not on Product Hunt."
+        >
+          <input
+            id="productHuntUrl"
+            name="productHuntUrl"
+            type="url"
+            defaultValue={shownUrl(listing?.productHuntUrl)}
+            placeholder="https://"
+            className={inputClass}
+          />
         </Field>
-        <Field label="GitHub repo URL" htmlFor="githubUrl" error={errors.githubUrl}>
-          <input id="githubUrl" name="githubUrl" type="url" defaultValue={shownUrl(listing?.githubUrl)} placeholder="https://" className={inputClass} />
+        <Field
+          label="GitHub repo URL"
+          htmlFor="githubUrl"
+          error={errors.githubUrl}
+        >
+          <input
+            id="githubUrl"
+            name="githubUrl"
+            type="url"
+            defaultValue={shownUrl(listing?.githubUrl)}
+            placeholder="https://"
+            className={inputClass}
+          />
         </Field>
       </div>
 
-      <Field label="Business logo" htmlFor="logo" error={errors.logo} hint={logoHint}>
+      <Field
+        label="Business logo"
+        htmlFor="logo"
+        error={errors.logo}
+        hint={logoHint}
+      >
         <div className="flex flex-wrap items-center gap-4">
-          {preview ? <ListingLogo name={listing?.name || "Listing"} logoUrl={preview} size="lg" /> : null}
+          {preview ? (
+            <ListingLogo
+              name={listing?.name || "Listing"}
+              logoUrl={preview}
+              size="lg"
+            />
+          ) : null}
           <input
             id="logo"
             name="logo"
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
-            className="text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-mist file:px-4 file:py-2 file:text-sm file:font-semibold file:text-pine"
+            className="text-sm text-muted file:mr-3 file:rounded-md file:border-0 file:bg-sand file:px-4 file:py-2 file:text-sm file:font-semibold file:text-pine"
             onChange={(event) => {
               const file = event.target.files?.[0];
               logoFileRef.current = file ?? null;
-              setPreview(file ? URL.createObjectURL(file) : remoteLogo || listing?.logoUrl || null);
+              setPreview(
+                file
+                  ? URL.createObjectURL(file)
+                  : remoteLogo || listing?.logoUrl || null,
+              );
               if (!file) {
                 setLogoFileChosen(false);
                 return;
@@ -335,8 +609,17 @@ function ListingFields({
               setLogoFileChosen(true);
               setLogoStatus("This file will be used as the logo.");
               setClientErrors((current) => {
-                const source = Object.keys(current).length > 0 ? current : { ...(state.fieldErrors ?? {}) };
-                if (!source.logo || !/could not fetch a logo|did not return a page/i.test(source.logo)) return current;
+                const source =
+                  Object.keys(current).length > 0
+                    ? current
+                    : { ...(state.fieldErrors ?? {}) };
+                if (
+                  !source.logo ||
+                  !/could not fetch a logo|did not return a page/i.test(
+                    source.logo,
+                  )
+                )
+                  return current;
                 const next = { ...source };
                 delete next.logo;
                 return next;
@@ -346,57 +629,125 @@ function ListingFields({
         </div>
         {mode === "create" ? (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button type="button" className={buttonSecondaryClass} disabled={fetchingLogo || pending} onClick={fetchLogoFromWebsite}>
+            <button
+              type="button"
+              className={buttonSecondaryClass}
+              disabled={fetchingLogo || pending}
+              onClick={fetchLogoFromWebsite}
+            >
               {fetchingLogo ? "Fetching logo..." : "Fetch from website"}
             </button>
-            {logoStatus ? <p className="text-sm text-pine">{logoStatus}</p> : null}
+            {logoStatus ? (
+              <p className="text-sm text-pine">{logoStatus}</p>
+            ) : null}
           </div>
         ) : null}
         {listing?.logoUrl ? (
           <label className="mt-3 flex items-center gap-2 text-sm text-muted">
-            <input type="checkbox" name="removeLogo" className="h-4 w-4 accent-pine" />
+            <input
+              type="checkbox"
+              name="removeLogo"
+              className="h-4 w-4 accent-pine"
+            />
             Remove current logo
           </label>
         ) : null}
       </Field>
-      <Field label="Screenshots" htmlFor="gallery" error={errors.gallery} hint="Optional. Up to 4 images, 2MB each.">
+      <Field
+        label="Screenshots"
+        htmlFor="gallery"
+        error={errors.gallery}
+        hint="Optional. Up to 4 images, 2MB each."
+      >
         {listing?.gallery?.length ? (
           <div className="mb-3 grid grid-cols-2 gap-2">
             {listing.gallery.map((src) => (
-              <img key={src} src={src} alt="" className="h-24 w-full rounded-xl border border-line object-cover" />
+              <img
+                key={src}
+                src={src}
+                alt=""
+                className="h-24 w-full rounded-md border border-line object-cover"
+              />
             ))}
           </div>
         ) : null}
-        <input id="gallery" name="gallery" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className="text-sm text-muted" />
+        <input
+          id="gallery"
+          name="gallery"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          multiple
+          className="text-sm text-muted"
+        />
         {listing?.gallery?.length ? (
           <label className="mt-3 flex items-center gap-2 text-sm text-muted">
-            <input type="checkbox" name="removeGallery" className="h-4 w-4 accent-pine" />
+            <input
+              type="checkbox"
+              name="removeGallery"
+              className="h-4 w-4 accent-pine"
+            />
             Remove current screenshots
           </label>
         ) : null}
       </Field>
-      <Field label="Demo video (optional)" htmlFor="demoVideoUrl" error={errors.demoVideoUrl} hint="YouTube, Vimeo, or a direct link to the video. Leave this blank if you don't have one.">
-        <input id="demoVideoUrl" name="demoVideoUrl" type="url" defaultValue={shownUrl(listing?.demoVideoUrl)} placeholder="https://" className={inputClass} />
+      <Field
+        label="Demo video (optional)"
+        htmlFor="demoVideoUrl"
+        error={errors.demoVideoUrl}
+        hint="YouTube, Vimeo, or a direct link to the video. Leave this blank if you don't have one."
+      >
+        <input
+          id="demoVideoUrl"
+          name="demoVideoUrl"
+          type="url"
+          defaultValue={shownUrl(listing?.demoVideoUrl)}
+          placeholder="https://"
+          className={inputClass}
+        />
       </Field>
 
       {mode === "admin" && listing ? (
         <div className="grid gap-5 border-t border-line pt-6">
           <Field label="Status" htmlFor="status">
-            <select id="status" name="status" defaultValue={listing.status} className={inputClass}>
+            <select
+              id="status"
+              name="status"
+              defaultValue={listing.status}
+              className={inputClass}
+            >
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
             </select>
           </Field>
-          <Field label="Rejection note" htmlFor="rejectionNote" hint="Shown to the submitter when the status is rejected.">
-            <input id="rejectionNote" name="rejectionNote" defaultValue={listing.rejectionNote} className={inputClass} />
+          <Field
+            label="Rejection note"
+            htmlFor="rejectionNote"
+            hint="Shown to the submitter when the status is rejected."
+          >
+            <input
+              id="rejectionNote"
+              name="rejectionNote"
+              defaultValue={listing.rejectionNote}
+              className={inputClass}
+            />
           </Field>
           <label className="flex items-center gap-2 text-sm font-medium text-ink">
-            <input type="checkbox" name="featured" defaultChecked={listing.featured} className="h-4 w-4 accent-pine" />
+            <input
+              type="checkbox"
+              name="featured"
+              defaultChecked={listing.featured}
+              className="h-4 w-4 accent-pine"
+            />
             Feature on the homepage. Only approved listings stay featured.
           </label>
           <label className="flex items-center gap-2 text-sm font-medium text-ink">
-            <input type="checkbox" name="verified" defaultChecked={listing.verified} className="h-4 w-4 accent-pine" />
+            <input
+              type="checkbox"
+              name="verified"
+              defaultChecked={listing.verified}
+              className="h-4 w-4 accent-pine"
+            />
             Show a verified badge.
           </label>
         </div>
@@ -414,7 +765,11 @@ function ListingFields({
           disabled={pending || fetchingLogo}
           onClick={submitListing}
         >
-          {pending ? "Saving..." : mode === "create" ? "Submit listing" : "Save listing"}
+          {pending
+            ? "Saving..."
+            : mode === "create"
+              ? "Submit listing"
+              : "Save listing"}
         </button>
       </div>
       <ConfirmDialog
@@ -448,7 +803,12 @@ function TaglineField({
   const inRange = count >= 2 && count <= 140;
   const shownError = error && !inRange ? taglineProblem(value) : undefined;
   return (
-    <Field label="Tagline" htmlFor="tagline" error={shownError} hint="One line that says what the product does.">
+    <Field
+      label="Tagline"
+      htmlFor="tagline"
+      error={shownError}
+      hint="One line that says what the product does."
+    >
       <textarea
         id="tagline"
         name="tagline"
@@ -461,7 +821,11 @@ function TaglineField({
         }}
         className={inputClass}
       />
-      <p className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}>{count} / 140 characters</p>
+      <p
+        className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}
+      >
+        {count} / 140 characters
+      </p>
     </Field>
   );
 }
@@ -478,9 +842,17 @@ function FullDescriptionField({
   const [value, setValue] = useState(defaultValue);
   const count = countWords(value);
   const inRange = count >= 100 && count <= 500;
-  const shownError = error && !inRange ? descriptionWordProblem("fullDescription", value) : undefined;
+  const shownError =
+    error && !inRange
+      ? descriptionWordProblem("fullDescription", value)
+      : undefined;
   return (
-    <Field label="Full description" htmlFor="fullDescription" error={shownError} hint="100 to 500 words.">
+    <Field
+      label="Full description"
+      htmlFor="fullDescription"
+      error={shownError}
+      hint="100 to 500 words."
+    >
       <textarea
         id="fullDescription"
         name="fullDescription"
@@ -493,7 +865,11 @@ function FullDescriptionField({
         }}
         className={inputClass}
       />
-      <p className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}>{count} / 100–500 words</p>
+      <p
+        className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}
+      >
+        {count} / 100–500 words
+      </p>
     </Field>
   );
 }
@@ -510,9 +886,17 @@ function ShortDescriptionField({
   const [value, setValue] = useState(defaultValue);
   const count = countWords(value);
   const inRange = count >= 20 && count <= 60;
-  const shownError = error && !inRange ? descriptionWordProblem("shortDescription", value) : undefined;
+  const shownError =
+    error && !inRange
+      ? descriptionWordProblem("shortDescription", value)
+      : undefined;
   return (
-    <Field label="Short description" htmlFor="shortDescription" error={shownError} hint="20 to 60 words.">
+    <Field
+      label="Short description"
+      htmlFor="shortDescription"
+      error={shownError}
+      hint="20 to 60 words."
+    >
       <textarea
         id="shortDescription"
         name="shortDescription"
@@ -525,7 +909,11 @@ function ShortDescriptionField({
         }}
         className={inputClass}
       />
-      <p className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}>{count} / 20–60 words</p>
+      <p
+        className={`mt-2 text-xs ${count > 0 && !inRange ? "text-rose" : "text-muted"}`}
+      >
+        {count} / 20–60 words
+      </p>
     </Field>
   );
 }
@@ -563,7 +951,13 @@ function draftToListing(draft: ScrapeDraft): ListingFormValues {
   };
 }
 
-function ScrapedManualForm({ categories, returnTo }: { categories: { id: string; name: string }[]; returnTo?: string }) {
+function ScrapedManualForm({
+  categories,
+  returnTo,
+}: {
+  categories: { id: string; name: string }[];
+  returnTo?: string;
+}) {
   const [listing, setListing] = useState<ListingFormValues | undefined>();
   const [ready, setReady] = useState(false);
 
@@ -572,7 +966,30 @@ function ScrapedManualForm({ categories, returnTo }: { categories: { id: string;
     if (raw) {
       try {
         const saved = JSON.parse(raw) as Partial<ScrapeDraft>;
-        setListing(draftToListing({ ...saved, name: saved.name || "", websiteUrl: saved.websiteUrl || "", tagline: saved.tagline || "", shortDescription: saved.shortDescription || "", fullDescription: saved.fullDescription || "", githubUrl: saved.githubUrl || "", demoVideoUrl: saved.demoVideoUrl || "", twitterUrl: saved.twitterUrl || "", linkedinUrl: saved.linkedinUrl || "", contactEmail: saved.contactEmail || "", logoUrl: saved.logoUrl || "", businessType: saved.businessType || "", industry: saved.industry || "", region: saved.region || "", products: saved.products || "", benefits: saved.benefits || "", tags: saved.tags || "", category: saved.category || "", features: saved.features || "" }));
+        setListing(
+          draftToListing({
+            ...saved,
+            name: saved.name || "",
+            websiteUrl: saved.websiteUrl || "",
+            tagline: saved.tagline || "",
+            shortDescription: saved.shortDescription || "",
+            fullDescription: saved.fullDescription || "",
+            githubUrl: saved.githubUrl || "",
+            demoVideoUrl: saved.demoVideoUrl || "",
+            twitterUrl: saved.twitterUrl || "",
+            linkedinUrl: saved.linkedinUrl || "",
+            contactEmail: saved.contactEmail || "",
+            logoUrl: saved.logoUrl || "",
+            businessType: saved.businessType || "",
+            industry: saved.industry || "",
+            region: saved.region || "",
+            products: saved.products || "",
+            benefits: saved.benefits || "",
+            tags: saved.tags || "",
+            category: saved.category || "",
+            features: saved.features || "",
+          }),
+        );
       } catch {
         sessionStorage.removeItem(SCRAPE_DRAFT_KEY);
       }
@@ -580,8 +997,18 @@ function ScrapedManualForm({ categories, returnTo }: { categories: { id: string;
     setReady(true);
   }, []);
 
-  if (!ready) return <p className="text-sm text-muted">Loading the details we found...</p>;
-  return <ListingFields mode="create" categories={categories} listing={listing} returnTo={returnTo} />;
+  if (!ready)
+    return (
+      <p className="text-sm text-muted">Loading the details we found...</p>
+    );
+  return (
+    <ListingFields
+      mode="create"
+      categories={categories}
+      listing={listing}
+      returnTo={returnTo}
+    />
+  );
 }
 
 function shownUrl(value?: string | null) {
@@ -672,7 +1099,9 @@ function CreateListingForm({ returnTo }: { returnTo?: string }) {
       };
       sessionStorage.setItem(SCRAPE_DRAFT_KEY, JSON.stringify(draft));
       if (returnTo) sessionStorage.setItem("blazly-submit-return", returnTo);
-      router.push(returnTo ? `${returnTo}/manual?scraped=1` : "/submit/manual?scraped=1");
+      router.push(
+        returnTo ? `${returnTo}/manual?scraped=1` : "/submit/manual?scraped=1",
+      );
     } catch {
       setScrapeError("Could not read that website.");
     } finally {
@@ -683,11 +1112,22 @@ function CreateListingForm({ returnTo }: { returnTo?: string }) {
   return (
     <div className="space-y-8">
       <section className={submissionPanelClass}>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-glow">Your website</p>
-        <h2 className="mt-3 text-4xl font-extrabold tracking-tight">Add a site to SaaSListingHub</h2>
-        <p className="mt-3 text-base leading-7 text-muted">Enter the address. We read what the site shares, then open the form so you can fill anything that was left blank.</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-glow">
+          Your website
+        </p>
+        <h2 className="mt-3 text-4xl font-semibold tracking-tight">
+          Add a site to SaaSListingHub
+        </h2>
+        <p className="mt-3 text-base leading-7 text-muted">
+          Enter the address. We read what the site shares, then open the form so
+          you can fill anything that was left blank.
+        </p>
         <div className="mt-6">
-          <form noValidate onSubmit={readWebsite} className="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <form
+            noValidate
+            onSubmit={readWebsite}
+            className="flex flex-col gap-3 sm:flex-row sm:items-start"
+          >
             <div className="min-w-0 flex-1">
               <label className="sr-only" htmlFor="launch-url">
                 Website name
@@ -702,7 +1142,7 @@ function CreateListingForm({ returnTo }: { returnTo?: string }) {
                 value={launchUrl}
                 placeholder="https://"
                 onChange={(event) => setLaunchUrl(event.target.value)}
-                className={`${inputClass} h-14 w-full rounded-2xl px-4 text-base`}
+                className={`${inputClass} h-14 w-full rounded-md px-4 text-base`}
               />
               <Link
                 href={returnTo ? `${returnTo}/manual` : "/submit/manual"}
@@ -712,12 +1152,18 @@ function CreateListingForm({ returnTo }: { returnTo?: string }) {
                 Submit manually
               </Link>
             </div>
-            <button type="submit" className={`${buttonClass} h-14 shrink-0 rounded-2xl px-6`} disabled={scraping}>
+            <button
+              type="submit"
+              className={`${buttonClass} h-14 shrink-0 rounded-md px-6`}
+              disabled={scraping}
+            >
               {scraping ? "Reading the site..." : "Continue"}
             </button>
           </form>
         </div>
-        {scrapeError ? <p className="mt-3 text-sm text-rose">{scrapeError}</p> : null}
+        {scrapeError ? (
+          <p className="mt-3 text-sm text-rose">{scrapeError}</p>
+        ) : null}
       </section>
     </div>
   );

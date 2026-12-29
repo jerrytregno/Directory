@@ -4,7 +4,11 @@ import { getListingSlugByDomain } from "@/lib/queries";
 import { scrapeProfileDetails } from "@/lib/scrape-site";
 import { findToolProfile } from "@/lib/tool-sites";
 
-export default async function ToolPage({ params }: { params: Promise<{ domain: string[] }> }) {
+export default async function ToolPage({
+  params,
+}: {
+  params: Promise<{ domain: string[] }>;
+}) {
   const { domain } = await params;
   if (domain.length === 1) {
     const slug = await getListingSlugByDomain(domain[0]).catch(() => null);
@@ -21,7 +25,14 @@ export default async function ToolPage({ params }: { params: Promise<{ domain: s
       name={tool.name}
       websiteUrl={tool.url}
       introduction={tool.slogan}
-      category={category ? { name: category, href: `/search?q=${encodeURIComponent(category)}` } : undefined}
+      category={
+        category
+          ? {
+              name: category,
+              href: `/search?q=${encodeURIComponent(category)}`,
+            }
+          : undefined
+      }
       tags={tool.tags ?? []}
       description={scraped?.description || tool.slogan}
       products={scraped?.products}

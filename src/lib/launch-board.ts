@@ -3,6 +3,7 @@ import { collection, getDocs, query, where } from "firebase/firestore";
 import { weekLaunches, type DevLaunch } from "@/data/devhunt-home";
 import { getPublicDb } from "@/lib/firebase-db";
 import { listListings, type ListingRecord } from "@/lib/store";
+import { displayViews } from "@/lib/display-views";
 import { domainFromUrl } from "@/lib/utils";
 
 export type RankedLaunch = DevLaunch & { id: string; slug?: string };
@@ -114,6 +115,7 @@ export async function loadLaunchBoard() {
 
   const scored = board.map((item) => ({
     ...item,
+    views: displayViews(item.views, item.submittedAt, item.id),
     votes: stored.has(item.id) ? stored.get(item.id)! : item.votes,
   }));
 

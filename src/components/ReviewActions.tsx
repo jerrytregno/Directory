@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { adminDeleteListing, approveListing, rejectListing, toggleFeatured } from "@/lib/actions/admin";
+import {
+  adminDeleteListing,
+  approveListing,
+  rejectListing,
+  toggleFeatured,
+} from "@/lib/actions/admin";
 import { ConfirmSubmitButton } from "@/components/DeleteListingButton";
-import { buttonClass, buttonDangerClass, buttonSecondaryClass } from "@/lib/styles";
+import {
+  buttonClass,
+  buttonDangerClass,
+  buttonSecondaryClass,
+} from "@/lib/styles";
 
 export function ReviewActions({
   id,
@@ -34,23 +43,34 @@ export function ReviewActions({
       ) : null}
       {status !== "rejected" ? (
         rejecting ? (
-          <form action={rejectListing} className="flex flex-wrap items-center gap-2">
+          <form
+            action={rejectListing}
+            className="flex flex-wrap items-center gap-2"
+          >
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="returnTo" value={returnTo} />
             <input
               name="note"
               placeholder="Optional note to the submitter"
-              className="h-10 w-56 rounded-full border border-line px-3 text-sm outline-none focus:border-pine"
+              className="h-10 w-56 rounded-md border border-line px-3 text-sm outline-none focus:border-pine"
             />
             <button type="submit" className={buttonDangerClass}>
               Confirm reject
             </button>
-            <button type="button" className={buttonSecondaryClass} onClick={() => setRejecting(false)}>
+            <button
+              type="button"
+              className={buttonSecondaryClass}
+              onClick={() => setRejecting(false)}
+            >
               Cancel
             </button>
           </form>
         ) : (
-          <button type="button" className={buttonDangerClass} onClick={() => setRejecting(true)}>
+          <button
+            type="button"
+            className={buttonDangerClass}
+            onClick={() => setRejecting(true)}
+          >
             Reject
           </button>
         )
@@ -64,7 +84,10 @@ export function ReviewActions({
           </button>
         </form>
       ) : null}
-      <Link href={`/admin/listings/${id}/edit`} className={buttonSecondaryClass}>
+      <Link
+        href={`/admin/listings/${id}/edit`}
+        className={buttonSecondaryClass}
+      >
         Edit
       </Link>
       <Link href={`/listing/${slug}`} className={buttonSecondaryClass}>

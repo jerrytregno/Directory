@@ -21,9 +21,12 @@ export default async function AdminClaimsPage({
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Ownership claims</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">
+        Ownership claims
+      </h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-        Approving a claim gives that account control of the listing and marks it verified. The previous manager can no longer edit it.
+        Approving a claim gives that account control of the listing and marks it
+        verified. The previous manager can no longer edit it.
       </p>
       {params.updated ? (
         <div className="mt-4">
@@ -32,17 +35,29 @@ export default async function AdminClaimsPage({
       ) : null}
       <ul className="mt-6 space-y-4">
         {claims.map((claim) => (
-          <li key={claim.id} className="rounded-2xl border border-line bg-white p-5">
+          <li
+            key={claim.id}
+            className="rounded-md border border-line bg-white p-5"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-semibold">{claim.claimantName}</p>
                 <p className="text-sm text-muted">{claim.claimantEmail}</p>
               </div>
-              <p className="text-sm font-semibold capitalize text-ink">{claim.status}</p>
+              <p className="text-sm font-semibold capitalize text-ink">
+                {claim.status}
+              </p>
             </div>
             <p className="mt-3 text-sm leading-6 text-muted">{claim.message}</p>
             <p className="mt-2 text-xs text-muted">
-              Listing <Link className="text-pine hover:underline" href={`/listing/${claim.listingId}`}>{claim.listingId}</Link> · {formatDate(claim.createdAt)}
+              Listing{" "}
+              <Link
+                className="text-pine hover:underline"
+                href={`/listing/${claim.listingId}`}
+              >
+                {claim.listingId}
+              </Link>{" "}
+              · {formatDate(claim.createdAt)}
             </p>
             {claim.status === "pending" ? (
               <div className="mt-4 flex gap-2">
@@ -61,7 +76,9 @@ export default async function AdminClaimsPage({
           </li>
         ))}
       </ul>
-      {claims.length === 0 ? <p className="mt-4 text-sm text-muted">No claims yet.</p> : null}
+      {claims.length === 0 ? (
+        <p className="mt-4 text-sm text-muted">No claims yet.</p>
+      ) : null}
     </div>
   );
 }

@@ -51,13 +51,24 @@ export default async function LoginPage({
       footer={
         <>
           New to SaaSListingHub?{" "}
-          <Link href={params.next ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"} className="font-semibold text-pine hover:underline">
+          <Link
+            href={
+              params.next
+                ? `/signup?next=${encodeURIComponent(nextPath)}`
+                : "/signup"
+            }
+            className="font-semibold text-pine hover:underline"
+          >
             Create an account
           </Link>
         </>
       }
     >
-      <LoginForm nextPath={nextPath} passwordReset={params.reset === "1"} firebaseConfig={getFirebaseConfig()} />
+      <LoginForm
+        nextPath={nextPath}
+        passwordReset={params.reset === "1"}
+        firebaseConfig={getFirebaseConfig()}
+      />
     </AuthShell>
   );
 }

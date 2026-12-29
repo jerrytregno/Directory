@@ -29,9 +29,12 @@ const labels: Record<string, string> = {
 };
 
 export function StatusBadge({ status }: { status: string }) {
-  const label = labels[status] ?? status.charAt(0).toUpperCase() + status.slice(1);
+  const label =
+    labels[status] ?? status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status] ?? "bg-sand text-ink"}`}>
+    <span
+      className={`inline-flex rounded-sm px-2 py-0.5 text-xs font-semibold ${styles[status] ?? "bg-sand text-ink"}`}
+    >
       {label}
     </span>
   );

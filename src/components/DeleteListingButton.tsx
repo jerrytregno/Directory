@@ -23,7 +23,9 @@ export function ConfirmSubmitButton({
       }}
     >
       <input type="hidden" name="id" value={id} />
-      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
+      {returnTo ? (
+        <input type="hidden" name="returnTo" value={returnTo} />
+      ) : null}
       <button type="submit" className={className}>
         {label}
       </button>

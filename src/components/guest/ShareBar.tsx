@@ -10,10 +10,20 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      <a className={buttonSecondaryClass} href={`https://twitter.com/intent/tweet?url=${encoded}&text=${text}`} target="_blank" rel="noopener noreferrer">
+      <a
+        className={buttonSecondaryClass}
+        href={`https://twitter.com/intent/tweet?url=${encoded}&text=${text}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         Share on X
       </a>
-      <a className={buttonSecondaryClass} href={`https://www.linkedin.com/sharing/share-offsite/?url=${encoded}`} target="_blank" rel="noopener noreferrer">
+      <a
+        className={buttonSecondaryClass}
+        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encoded}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         Share on LinkedIn
       </a>
       <button

@@ -26,12 +26,18 @@ export default async function ProfilePage({
       <div className="flex items-center gap-4">
         <ProfileAvatar name={session.name} size={64} />
         <div className="min-w-0">
-          <h1 className="text-4xl font-extrabold tracking-tight">{session.name}</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">
+            {session.name}
+          </h1>
           <p className="mt-1 break-all text-sm text-muted">{session.email}</p>
         </div>
       </div>
 
-      {params.saved === "1" ? <p className="mt-8 text-sm font-medium text-pine">Your profile was saved.</p> : null}
+      {params.saved === "1" ? (
+        <p className="mt-8 text-sm font-medium text-pine">
+          Your profile was saved.
+        </p>
+      ) : null}
 
       <ProfileDetailsForm
         name={profile?.name || session.name}

@@ -36,7 +36,9 @@ export default async function CategoryPage({
     categorySlug: category.slug,
     page: parsePage(query.page),
   });
-  const catalog = query.q ? await getDirectory({ categorySlug: category.slug }) : result;
+  const catalog = query.q
+    ? await getDirectory({ categorySlug: category.slug })
+    : result;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">

@@ -6,27 +6,43 @@ import { domainFromUrl } from "@/lib/utils";
 export function ListingCard({ listing }: { listing: ListingCardData }) {
   const domain = domainFromUrl(listing.websiteUrl);
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-pine/30 hover:shadow-[0_16px_40px_rgba(99,91,255,0.12)]">
+    <article className="flex h-full flex-col rounded-md border border-line bg-white p-5 transition hover:border-pine/40">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <ListingLogo name={listing.name} logoUrl={listing.logoUrl} />
           <div className="min-w-0">
-            <h3 className="truncate text-base font-semibold text-ink">
-              <Link href={`/listing/${listing.slug}`} className="hover:text-pine">
+            <h3 className="truncate font-sans text-sm font-semibold text-ink">
+              <Link
+                href={`/listing/${listing.slug}`}
+                className="hover:text-pine"
+              >
                 {listing.name}
               </Link>
             </h3>
-            <p className="mt-0.5 truncate text-sm text-muted">
-              {[listing.category.name, listing.verified ? "Verified" : "", listing.ratingCount > 0 ? `${listing.ratingAverage} (${listing.ratingCount})` : ""].filter(Boolean).join(" · ")}
+            <p className="mt-0.5 truncate text-xs text-muted">
+              {[
+                listing.category.name,
+                listing.verified ? "Verified" : "",
+                listing.ratingCount > 0
+                  ? `${listing.ratingAverage} (${listing.ratingCount})`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-pine">Free</span>
+        <span className="shrink-0 rounded-sm bg-sand px-2 py-0.5 text-[11px] font-semibold text-muted">
+          Free
+        </span>
       </div>
-      <p className="mt-3 line-clamp-2 text-sm leading-5 text-muted">
+      <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">
         {(listing.tagline || listing.shortDescription).replace(/\s+/g, " ")}
       </p>
-      <Link href={`/listing/${listing.slug}`} className="mt-auto pt-4 truncate text-xs font-medium text-pine hover:underline">
+      <Link
+        href={`/listing/${listing.slug}`}
+        className="mt-auto pt-4 truncate text-xs font-medium text-pine hover:underline"
+      >
         {domain}
       </Link>
     </article>
@@ -36,7 +52,7 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
 export function ListingGrid({ listings }: { listings: ListingCardData[] }) {
   if (listings.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-sm text-muted">
+      <p className="rounded-md border border-dashed border-line bg-white px-6 py-12 text-sm text-muted">
         No listings yet.
       </p>
     );

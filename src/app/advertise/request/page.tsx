@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Request Advertising",
-  description: "Send an advertising enquiry to SaaSListingHub. An admin reviews every request manually.",
+  description:
+    "Send an advertising enquiry to SaaSListingHub. An admin reviews every request manually.",
   robots: { index: true, follow: true },
 };
 
@@ -22,7 +23,11 @@ function isSample(email: string, website: string) {
   } catch {
     host = "";
   }
-  return email.toLowerCase().endsWith("@blazly.example") || host === "example" || host.endsWith(".example");
+  return (
+    email.toLowerCase().endsWith("@blazly.example") ||
+    host === "example" ||
+    host.endsWith(".example")
+  );
 }
 
 export default async function AdvertiseRequestPage({
@@ -31,7 +36,9 @@ export default async function AdvertiseRequestPage({
   searchParams: Promise<{ sent?: string; type?: string }>;
 }) {
   const params = await searchParams;
-  const initial = AD_TYPE_IDS.includes(params.type as AdType) ? [params.type as AdType] : [];
+  const initial = AD_TYPE_IDS.includes(params.type as AdType)
+    ? [params.type as AdType]
+    : [];
   const db = getPublicDb();
   const [categories, listings] = await Promise.all([
     listCategories(db).catch(() => []),
@@ -40,16 +47,26 @@ export default async function AdvertiseRequestPage({
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <Link href="/advertise" className="text-sm font-semibold text-pine hover:underline">
+      <Link
+        href="/advertise"
+        className="text-sm font-semibold text-pine hover:underline"
+      >
         Advertise With Us
       </Link>
-      <h1 className="mt-4 text-5xl font-extrabold tracking-tight">Request Advertising</h1>
+      <h1 className="mt-4 text-3xl font-semibold tracking-tight">
+        Request Advertising
+      </h1>
       <p className="mt-4 text-base leading-7 text-muted">
-        Tell SaaSListingHub what you want to promote. An admin reviews the enquiry, and a campaign appears in public only after it is approved and turned on.
+        Tell SaaSListingHub what you want to promote. An admin reviews the
+        enquiry, and a campaign appears in public only after it is approved and
+        turned on.
       </p>
       {params.sent === "1" ? (
         <div className="mt-8 space-y-4">
-          <Notice tone="success">Your advertising request has been sent. SaaSListingHub will review it manually. This form does not take payment.</Notice>
+          <Notice tone="success">
+            Your advertising request has been sent. SaaSListingHub will review
+            it manually. This form does not take payment.
+          </Notice>
           <Link href="/advertise" className={buttonSecondaryClass}>
             Back to Advertising Opportunities
           </Link>
@@ -57,9 +74,14 @@ export default async function AdvertiseRequestPage({
       ) : (
         <AdRequestForm
           initialTypes={initial}
-          categories={categories.map((category) => ({ slug: category.slug, name: category.name }))}
+          categories={categories.map((category) => ({
+            slug: category.slug,
+            name: category.name,
+          }))}
           listings={listings
-            .filter((listing) => !isSample(listing.ownerEmail, listing.websiteUrl))
+            .filter(
+              (listing) => !isSample(listing.ownerEmail, listing.websiteUrl),
+            )
             .map((listing) => ({ id: listing.id, name: listing.name }))}
         />
       )}

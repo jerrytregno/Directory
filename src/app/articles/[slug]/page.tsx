@@ -5,7 +5,11 @@ import { getStoredArticleBySlug } from "@/lib/article-store";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const article = await getStoredArticleBySlug(slug);
   if (!article) return {};
@@ -15,11 +19,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description: article.description,
     alternates: { canonical: path },
-    openGraph: { type: "article", url: path, title: article.metaTitle, description: article.description },
+    openGraph: {
+      type: "article",
+      url: path,
+      title: article.metaTitle,
+      description: article.description,
+    },
   };
 }
 
-export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ArticlePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const article = await getStoredArticleBySlug(slug);
   if (!article) notFound();
@@ -36,7 +49,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <PublishedArticle article={article} />
     </>
   );

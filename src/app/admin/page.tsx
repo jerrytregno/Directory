@@ -13,7 +13,14 @@ export const metadata: Metadata = { title: "Admin" };
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; page?: string; updated?: string; deleted?: string; error?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    page?: string;
+    updated?: string;
+    deleted?: string;
+    error?: string;
+  }>;
 }) {
   const session = await getSession();
   if (session?.role !== "admin") return null;
@@ -31,16 +38,37 @@ export default async function AdminPage({
 
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Submitted listings</h1>
-      <p className="mt-2 text-sm text-muted">Every directory submission, including pending, approved, and rejected listings.</p>
+      <h1 className="text-3xl font-semibold tracking-tight">
+        Submitted listings
+      </h1>
+      <p className="mt-2 text-sm text-muted">
+        Every directory submission, including pending, approved, and rejected
+        listings.
+      </p>
       <div className="mt-6 space-y-3">
-        {params.updated ? <Notice tone="success">Listing updated.</Notice> : null}
+        {params.updated ? (
+          <Notice tone="success">Listing updated.</Notice>
+        ) : null}
         {params.error ? <Notice tone="error">{params.error}</Notice> : null}
       </div>
 
-      <form action="/admin" className="mt-6 grid gap-3 rounded-2xl border border-line bg-white p-4 md:grid-cols-[1fr_180px_auto]">
-        <input className={inputClass} name="q" defaultValue={result.q} placeholder="Search submissions" aria-label="Search submissions" />
-        <select className={inputClass} name="status" defaultValue={result.status} aria-label="Status">
+      <form
+        action="/admin"
+        className="mt-6 grid gap-3 rounded-md border border-line bg-white p-4 md:grid-cols-[1fr_180px_auto]"
+      >
+        <input
+          className={inputClass}
+          name="q"
+          defaultValue={result.q}
+          placeholder="Search submissions"
+          aria-label="Search submissions"
+        />
+        <select
+          className={inputClass}
+          name="status"
+          defaultValue={result.status}
+          aria-label="Status"
+        >
           <option value="">All statuses</option>
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
@@ -53,7 +81,10 @@ export default async function AdminPage({
 
       <ul className="mt-6 space-y-4">
         {result.listings.map((listing) => (
-          <li key={listing.id} className="rounded-2xl border border-line bg-white p-5">
+          <li
+            key={listing.id}
+            className="rounded-md border border-line bg-white p-5"
+          >
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-semibold">{listing.name}</h2>
               <StatusBadge status={listing.status} />
@@ -62,16 +93,24 @@ export default async function AdminPage({
             <p className="mt-1 text-sm text-muted">
               {listing.user.email}
               {listing.category.name ? ` · ${listing.category.name}` : ""}
-              {listing.businessType ? ` · ${listing.businessType}` : ""} · Added {formatDate(listing.createdAt)}
+              {listing.businessType ? ` · ${listing.businessType}` : ""} · Added{" "}
+              {formatDate(listing.createdAt)}
             </p>
             {listing.websiteUrl ? (
               <p className="mt-1 text-sm">
-                <a href={listing.websiteUrl} className="font-medium text-pine hover:underline" target="_blank" rel="noreferrer">
+                <a
+                  href={listing.websiteUrl}
+                  className="font-medium text-pine hover:underline"
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   {listing.websiteUrl}
                 </a>
               </p>
             ) : null}
-            <p className="mt-2 text-sm leading-6 text-muted">{listing.shortDescription}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              {listing.shortDescription}
+            </p>
             <div className="mt-4">
               <ReviewActions
                 id={listing.id}
@@ -85,15 +124,20 @@ export default async function AdminPage({
         ))}
       </ul>
       {result.listings.length === 0 ? (
-        <p className="mt-4 rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-sm text-muted">
-          {result.q || result.status ? "No submissions match these filters." : "No submissions yet."}
+        <p className="mt-4 rounded-md border border-dashed border-line bg-white px-6 py-10 text-sm text-muted">
+          {result.q || result.status
+            ? "No submissions match these filters."
+            : "No submissions yet."}
         </p>
       ) : null}
       <Pagination
         pathname="/admin"
         page={result.page}
         pages={result.pages}
-        params={{ q: result.q || undefined, status: result.status || undefined }}
+        params={{
+          q: result.q || undefined,
+          status: result.status || undefined,
+        }}
       />
     </div>
   );

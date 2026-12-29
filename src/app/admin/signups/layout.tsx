@@ -4,7 +4,11 @@ import { signupsAdminUnlocked } from "@/lib/actions/signups-admin";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-export default async function SignupsLayout({ children }: { children: React.ReactNode }) {
+export default async function SignupsLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   let unlocked = false;
   try {
     unlocked = await signupsAdminUnlocked();

@@ -17,7 +17,11 @@ function FlashingNumber({ value }: { value: number }) {
     return () => window.clearTimeout(id);
   }, [value]);
 
-  return <span className={`tabular-nums ${flash ? "live-num-flash" : ""}`}>{value.toLocaleString("en-US")}</span>;
+  return (
+    <span className={`tabular-nums ${flash ? "live-num-flash" : ""}`}>
+      {value.toLocaleString("en-US")}
+    </span>
+  );
 }
 
 export function LiveBannerBar({ approved = 0 }: { approved?: number }) {
@@ -53,11 +57,22 @@ export function LiveBannerBar({ approved = 0 }: { approved?: number }) {
   ];
 
   return (
-    <section aria-label="Site activity" className="border-b border-line bg-white">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-2 px-4 py-3 sm:gap-x-16 sm:px-6 md:gap-x-24">
+    <section
+      aria-label="Site activity"
+      className="border-b border-line bg-sand"
+    >
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-2 px-4 py-2.5 sm:px-6">
         {stats.map((stat) => (
-          <p key={stat.label} className="flex items-center gap-2 whitespace-nowrap text-sm text-muted">
-            <span className="live-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+          <p
+            key={stat.label}
+            className="flex items-center justify-center gap-1.5 whitespace-nowrap text-xs text-muted"
+          >
+            {stat.label === "Active now" ? (
+              <span
+                className="live-active-dot inline-block h-2 w-2 rounded-full bg-emerald-500"
+                aria-hidden="true"
+              />
+            ) : null}
             <span>{stat.label}</span>
             <span className="font-semibold text-ink">
               <FlashingNumber value={stat.value} />

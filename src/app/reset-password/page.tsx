@@ -19,12 +19,19 @@ export default async function ResetPasswordPage({
       title="Choose a new password"
       lede="This replaces the password on your account and signs out older sessions."
       footer={
-        <Link href="/forgot-password" className="font-semibold text-pine hover:underline">
+        <Link
+          href="/forgot-password"
+          className="font-semibold text-pine hover:underline"
+        >
           Request a new link
         </Link>
       }
     >
-      {token ? <ResetForm token={token} /> : <Notice tone="error">This reset link is missing a token.</Notice>}
+      {token ? (
+        <ResetForm token={token} />
+      ) : (
+        <Notice tone="error">This reset link is missing a token.</Notice>
+      )}
     </AuthShell>
   );
 }

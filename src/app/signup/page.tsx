@@ -51,7 +51,14 @@ export default async function SignupPage({
       footer={
         <>
           Already have an account?{" "}
-          <Link href={params.next ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"} className="font-semibold text-pine hover:underline">
+          <Link
+            href={
+              params.next
+                ? `/login?next=${encodeURIComponent(nextPath)}`
+                : "/login"
+            }
+            className="font-semibold text-pine hover:underline"
+          >
             Log in
           </Link>
         </>

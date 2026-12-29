@@ -5,7 +5,8 @@ import { buttonClass } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "Advertise",
-  description: "Reach people discovering new AI tools, SaaS products and businesses. Explore promotional opportunities to showcase your brand on SaaSListingHub.",
+  description:
+    "Reach people discovering new AI tools, SaaS products and businesses. Explore promotional opportunities to showcase your brand on SaaSListingHub.",
   alternates: { canonical: "/advertise" },
 };
 
@@ -27,22 +28,35 @@ const details: Record<(typeof AD_TYPES)[number]["id"], string> = {
 export default function AdvertisePage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-pine">Advertise With Us</p>
-      <h1 className="mt-3 max-w-3xl text-5xl font-extrabold leading-[0.95] tracking-tight">Promote Your Business on SaaSListingHub</h1>
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-pine">
+        Advertise With Us
+      </p>
+      <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-[0.95] tracking-tight">
+        Promote Your Business on SaaSListingHub
+      </h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-ink/80">
-        Reach people discovering new AI tools, SaaS products and businesses. Explore promotional opportunities to showcase your brand on SaaSListingHub.
+        Reach people discovering new AI tools, SaaS products and businesses.
+        Explore promotional opportunities to showcase your brand on
+        SaaSListingHub.
       </p>
 
       <section id="opportunities" className="mt-14">
-        <h2 className="text-3xl font-extrabold">Advertising Opportunities</h2>
+        <h2 className="text-3xl font-semibold">Advertising Opportunities</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-          Every request is reviewed by hand. Nothing goes live until an admin approves it and turns the campaign on. This page does not list prices or take payment.
+          Every request is reviewed by hand. Nothing goes live until an admin
+          approves it and turns the campaign on. This page does not list prices
+          or take payment.
         </p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {AD_TYPES.map((type) => (
-            <article key={type.id} className="rounded-2xl border border-line bg-white p-6">
+            <article
+              key={type.id}
+              className="rounded-md border border-line bg-white p-6"
+            >
               <h3 className="text-xl font-bold tracking-tight">{type.label}</h3>
-              <p className="mt-3 text-sm leading-6 text-muted">{details[type.id]}</p>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                {details[type.id]}
+              </p>
             </article>
           ))}
         </div>

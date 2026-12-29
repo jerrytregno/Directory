@@ -6,10 +6,17 @@ import { getCategories, getListingForEdit } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Edit submission" };
 
-export default async function AdminEditListingPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AdminEditListingPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   await requireAdmin();
   const { id } = await params;
-  const [listing, categories] = await Promise.all([getListingForEdit(id), getCategories()]);
+  const [listing, categories] = await Promise.all([
+    getListingForEdit(id),
+    getCategories(),
+  ]);
   if (!listing) notFound();
 
   const values: ListingFormValues = {
@@ -47,7 +54,8 @@ export default async function AdminEditListingPage({ params }: { params: Promise
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl font-semibold tracking-tight">Edit submission</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
-        Admin edits keep the status you choose. Contact email for this listing: {listing.contactEmail || "not provided"}.
+        Admin edits keep the status you choose. Contact email for this listing:{" "}
+        {listing.contactEmail || "not provided"}.
       </p>
       <div className="mt-8">
         <ListingForm mode="admin" categories={categories} listing={values} />

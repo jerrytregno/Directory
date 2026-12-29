@@ -11,5 +11,11 @@ export function Notice({
     info: "border-line bg-sand text-ink",
   };
 
-  return <div className={`rounded-2xl border px-4 py-3 text-sm leading-6 ${styles[tone]}`}>{children}</div>;
+  return (
+    <div
+      className={`rounded-md border px-4 py-3 text-sm leading-6 ${styles[tone]}`}
+    >
+      {children}
+    </div>
+  );
 }
