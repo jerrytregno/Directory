@@ -98,8 +98,7 @@ function ProductCard({ tool }: { tool: RankedLaunch }) {
         </div>
       ) : null}
       <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">{slogan}</p>
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3 text-xs text-muted">
-        <span>Free listing</span>
+      <div className="mt-auto flex items-center justify-end gap-3 border-t border-line pt-3 text-xs text-muted">
         <span>{tool.views.toLocaleString()} views</span>
       </div>
       <span className="mt-3 text-sm font-semibold text-pine group-hover:underline">

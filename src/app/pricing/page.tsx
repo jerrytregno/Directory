@@ -7,7 +7,7 @@ import { pricingPlans } from "@/lib/pricing-plans";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Choose a SaaSListingHub listing plan: Free, Standard, or Bulk Directory Submission.",
+    "Choose a SaaSListingHub listing plan: Starter, Standard, or Bulk Directory Submission.",
   alternates: { canonical: "/pricing" },
 };
 

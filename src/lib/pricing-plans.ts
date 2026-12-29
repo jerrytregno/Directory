@@ -21,15 +21,15 @@ export type PricingPlan = {
 export const listingPlans: PricingPlan[] = [
   {
     id: "free",
-    name: "Free",
+    name: "Starter",
     price: "$0",
     amount: 0,
     amountCents: 0,
     summary: "One listing",
     listingCredits: 0,
-    cta: "Submit for free",
+    cta: "Submit a listing",
     features: [
-      "Free product submission",
+      "Product submission",
       "Nofollow backlink",
       "Permanent product listing",
       "Dedicated product profile page",
