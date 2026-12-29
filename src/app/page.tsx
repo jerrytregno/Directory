@@ -58,7 +58,7 @@ export default function HomePage() {
   return (
     <>
       <section className="border-b border-line bg-white">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:py-16">
+        <div className="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 pb-4 pt-8 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:pb-5 lg:pt-10">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
               Reviewed software directory

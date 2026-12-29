@@ -18,7 +18,14 @@
 }
 
 @layer base {
+  html {
+    overflow-x: clip;
+    background-color: var(--color-paper);
+  }
+
   body {
+    min-height: 100dvh;
+    overflow-x: clip;
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

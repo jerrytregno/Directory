@@ -153,7 +153,7 @@ export function DevHuntHome({ launches }: { launches: RankedLaunch[] }) {
 
   return (
     <>
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
         <div>
           <h2 className="text-2xl font-semibold text-ink">
             This week’s launches

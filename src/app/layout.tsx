@@ -33,7 +33,7 @@ export default async function RootLayout({
   const session = await getSession();
 
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="en" className={`${sans.variable} h-full`}>
       <head>
         <script
           async
@@ -57,7 +57,7 @@ gtag('js', new Date());`,
           }}
         />
       </head>
-      <body className="flex min-h-screen flex-col overflow-x-hidden antialiased">
+      <body className="flex min-h-dvh flex-col antialiased">
         <SiteHeader
           user={
             session
